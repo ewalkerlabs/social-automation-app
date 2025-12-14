@@ -1,14 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+import jwt
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
 import uuid
-from datetime import datetime, timezone
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 
 ROOT_DIR = Path(__file__).parent
@@ -25,46 +29,499 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+SECRET_KEY = os.getenv("JWT_SECRET", "your-secret-key-change-in-production")
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 43200  # 30 days
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# LLM Configuration
+EMERGENT_LLM_KEY = os.environ['EMERGENT_LLM_KEY']
+
+
+# ===== MODELS =====
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    email: EmailStr
+    password_hash: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class SocialAccount(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    platform: str  # twitter, instagram
+    account_name: str
+    account_username: str
+    followers_count: int = 0
+    following_count: int = 0
+    posts_count: int = 0
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class SocialAccountCreate(BaseModel):
+    platform: str
+    account_name: str
+    account_username: str
+
+
+class Post(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    account_id: str
+    platform: str
+    content: str
+    media_urls: List[str] = []
+    post_type: str  # tweet, instagram_post
+    is_scheduled: bool = False
+    scheduled_for: Optional[datetime] = None
+    is_posted: bool = False
+    posted_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PostCreate(BaseModel):
+    account_id: str
+    platform: str
+    content: str
+    media_urls: List[str] = []
+    is_scheduled: bool = False
+    scheduled_for: Optional[datetime] = None
+
+
+class AIContentRequest(BaseModel):
+    prompt: str
+    platform: str
+    max_length: int = 280
+
+
+class AutomationTask(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    account_id: str
+    platform: str
+    task_type: str  # follow, unfollow, like, comment, retweet
+    target_criteria: dict  # keywords, hashtags, users, etc.
+    is_active: bool = True
+    run_frequency: str  # hourly, daily, custom
+    last_run: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class AutomationTaskCreate(BaseModel):
+    account_id: str
+    platform: str
+    task_type: str
+    target_criteria: dict
+    run_frequency: str = "daily"
+
+
+class ActivityLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    account_id: str
+    platform: str
+    action_type: str  # followed, unfollowed, liked, posted, etc.
+    target: str
+    success: bool = True
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class BlacklistItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    platform: str
+    username: str
+    reason: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class BlacklistCreate(BaseModel):
+    platform: str
+    username: str
+    reason: Optional[str] = None
+
+
+class WhitelistItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    platform: str
+    username: str
+    reason: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class WhitelistCreate(BaseModel):
+    platform: str
+    username: str
+    reason: Optional[str] = None
+
+
+# ===== AUTH UTILITIES =====
+
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+
+def get_password_hash(password):
+    return pwd_context.hash(password)
+
+
+def create_access_token(data: dict, expires_delta: timedelta = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    token = credentials.credentials
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid authentication credentials")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+    return user
+
+
+# ===== AUTH ROUTES =====
+
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_create: UserCreate):
+    existing_user = await db.users.find_one({"email": user_create.email}, {"_id": 0})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    return status_checks
+    password_hash = get_password_hash(user_create.password)
+    user = User(email=user_create.email, password_hash=password_hash)
+    
+    user_dict = user.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    await db.users.insert_one(user_dict)
+    
+    access_token = create_access_token(data={"sub": user.id})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(user_login: UserLogin):
+    user = await db.users.find_one({"email": user_login.email}, {"_id": 0})
+    if not user or not verify_password(user_login.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+    
+    access_token = create_access_token(data={"sub": user["id"]})
+    return {"access_token": access_token, "token_type": "bearer"}
+
+
+# ===== SOCIAL ACCOUNTS ROUTES =====
+
+@api_router.get("/accounts", response_model=List[SocialAccount])
+async def get_accounts(current_user: dict = Depends(get_current_user)):
+    accounts = await db.social_accounts.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    for account in accounts:
+        if isinstance(account.get('created_at'), str):
+            account['created_at'] = datetime.fromisoformat(account['created_at'])
+    return accounts
+
+
+@api_router.post("/accounts", response_model=SocialAccount)
+async def create_account(account_create: SocialAccountCreate, current_user: dict = Depends(get_current_user)):
+    # Simulate account stats for MVP
+    import random
+    account = SocialAccount(
+        user_id=current_user["id"],
+        platform=account_create.platform,
+        account_name=account_create.account_name,
+        account_username=account_create.account_username,
+        followers_count=random.randint(100, 5000),
+        following_count=random.randint(50, 2000),
+        posts_count=random.randint(10, 500)
+    )
+    
+    account_dict = account.model_dump()
+    account_dict['created_at'] = account_dict['created_at'].isoformat()
+    await db.social_accounts.insert_one(account_dict)
+    return account
+
+
+@api_router.delete("/accounts/{account_id}")
+async def delete_account(account_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.social_accounts.delete_one({"id": account_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return {"message": "Account deleted successfully"}
+
+
+# ===== AI CONTENT GENERATION =====
+
+@api_router.post("/ai/generate-content")
+async def generate_content(request: AIContentRequest, current_user: dict = Depends(get_current_user)):
+    try:
+        system_message = f"You are a social media content creator for {request.platform}. Create engaging, authentic content that resonates with audiences. Keep it concise and within {request.max_length} characters."
+        
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=f"content-gen-{current_user['id']}",
+            system_message=system_message
+        ).with_model("openai", "gpt-4o-mini")
+        
+        user_message = UserMessage(text=request.prompt)
+        response = await chat.send_message(user_message)
+        
+        return {"content": response, "platform": request.platform}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Content generation failed: {str(e)}")
+
+
+# ===== POSTS ROUTES =====
+
+@api_router.get("/posts", response_model=List[Post])
+async def get_posts(current_user: dict = Depends(get_current_user)):
+    posts = await db.posts.find({"user_id": current_user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for post in posts:
+        for date_field in ['created_at', 'scheduled_for', 'posted_at']:
+            if post.get(date_field) and isinstance(post[date_field], str):
+                post[date_field] = datetime.fromisoformat(post[date_field])
+    return posts
+
+
+@api_router.post("/posts", response_model=Post)
+async def create_post(post_create: PostCreate, current_user: dict = Depends(get_current_user)):
+    # Verify account belongs to user
+    account = await db.social_accounts.find_one({"id": post_create.account_id, "user_id": current_user["id"]}, {"_id": 0})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    post = Post(
+        user_id=current_user["id"],
+        account_id=post_create.account_id,
+        platform=post_create.platform,
+        content=post_create.content,
+        media_urls=post_create.media_urls,
+        post_type="tweet" if post_create.platform == "twitter" else "instagram_post",
+        is_scheduled=post_create.is_scheduled,
+        scheduled_for=post_create.scheduled_for,
+        is_posted=not post_create.is_scheduled
+    )
+    
+    if not post_create.is_scheduled:
+        post.posted_at = datetime.now(timezone.utc)
+    
+    post_dict = post.model_dump()
+    for date_field in ['created_at', 'scheduled_for', 'posted_at']:
+        if post_dict.get(date_field):
+            post_dict[date_field] = post_dict[date_field].isoformat()
+    
+    await db.posts.insert_one(post_dict)
+    return post
+
+
+@api_router.delete("/posts/{post_id}")
+async def delete_post(post_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.posts.delete_one({"id": post_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Post not found")
+    return {"message": "Post deleted successfully"}
+
+
+# ===== AUTOMATION TASKS ROUTES =====
+
+@api_router.get("/automation/tasks", response_model=List[AutomationTask])
+async def get_automation_tasks(current_user: dict = Depends(get_current_user)):
+    tasks = await db.automation_tasks.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    for task in tasks:
+        for date_field in ['created_at', 'last_run']:
+            if task.get(date_field) and isinstance(task[date_field], str):
+                task[date_field] = datetime.fromisoformat(task[date_field])
+    return tasks
+
+
+@api_router.post("/automation/tasks", response_model=AutomationTask)
+async def create_automation_task(task_create: AutomationTaskCreate, current_user: dict = Depends(get_current_user)):
+    # Verify account belongs to user
+    account = await db.social_accounts.find_one({"id": task_create.account_id, "user_id": current_user["id"]}, {"_id": 0})
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    task = AutomationTask(
+        user_id=current_user["id"],
+        account_id=task_create.account_id,
+        platform=task_create.platform,
+        task_type=task_create.task_type,
+        target_criteria=task_create.target_criteria,
+        run_frequency=task_create.run_frequency
+    )
+    
+    task_dict = task.model_dump()
+    for date_field in ['created_at', 'last_run']:
+        if task_dict.get(date_field):
+            task_dict[date_field] = task_dict[date_field].isoformat()
+    
+    await db.automation_tasks.insert_one(task_dict)
+    return task
+
+
+@api_router.patch("/automation/tasks/{task_id}/toggle")
+async def toggle_automation_task(task_id: str, current_user: dict = Depends(get_current_user)):
+    task = await db.automation_tasks.find_one({"id": task_id, "user_id": current_user["id"]}, {"_id": 0})
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    new_status = not task["is_active"]
+    await db.automation_tasks.update_one(
+        {"id": task_id},
+        {"$set": {"is_active": new_status}}
+    )
+    return {"message": "Task updated", "is_active": new_status}
+
+
+@api_router.delete("/automation/tasks/{task_id}")
+async def delete_automation_task(task_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.automation_tasks.delete_one({"id": task_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return {"message": "Task deleted successfully"}
+
+
+# ===== ACTIVITY LOGS =====
+
+@api_router.get("/activity", response_model=List[ActivityLog])
+async def get_activity_logs(current_user: dict = Depends(get_current_user), limit: int = 50):
+    logs = await db.activity_logs.find({"user_id": current_user["id"]}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
+    for log in logs:
+        if isinstance(log.get('timestamp'), str):
+            log['timestamp'] = datetime.fromisoformat(log['timestamp'])
+    return logs
+
+
+# ===== BLACKLIST/WHITELIST ROUTES =====
+
+@api_router.get("/blacklist", response_model=List[BlacklistItem])
+async def get_blacklist(current_user: dict = Depends(get_current_user)):
+    items = await db.blacklist.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    for item in items:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    return items
+
+
+@api_router.post("/blacklist", response_model=BlacklistItem)
+async def add_to_blacklist(item_create: BlacklistCreate, current_user: dict = Depends(get_current_user)):
+    item = BlacklistItem(
+        user_id=current_user["id"],
+        platform=item_create.platform,
+        username=item_create.username,
+        reason=item_create.reason
+    )
+    
+    item_dict = item.model_dump()
+    item_dict['created_at'] = item_dict['created_at'].isoformat()
+    await db.blacklist.insert_one(item_dict)
+    return item
+
+
+@api_router.delete("/blacklist/{item_id}")
+async def remove_from_blacklist(item_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.blacklist.delete_one({"id": item_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"message": "Item removed from blacklist"}
+
+
+@api_router.get("/whitelist", response_model=List[WhitelistItem])
+async def get_whitelist(current_user: dict = Depends(get_current_user)):
+    items = await db.whitelist.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    for item in items:
+        if isinstance(item.get('created_at'), str):
+            item['created_at'] = datetime.fromisoformat(item['created_at'])
+    return items
+
+
+@api_router.post("/whitelist", response_model=WhitelistItem])
+async def add_to_whitelist(item_create: WhitelistCreate, current_user: dict = Depends(get_current_user)):
+    item = WhitelistItem(
+        user_id=current_user["id"],
+        platform=item_create.platform,
+        username=item_create.username,
+        reason=item_create.reason
+    )
+    
+    item_dict = item.model_dump()
+    item_dict['created_at'] = item_dict['created_at'].isoformat()
+    await db.whitelist.insert_one(item_dict)
+    return item
+
+
+@api_router.delete("/whitelist/{item_id}")
+async def remove_from_whitelist(item_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.whitelist.delete_one({"id": item_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return {"message": "Item removed from whitelist"}
+
+
+# ===== ANALYTICS =====
+
+@api_router.get("/analytics/overview")
+async def get_analytics_overview(current_user: dict = Depends(get_current_user)):
+    # Get all user's accounts
+    accounts = await db.social_accounts.find({"user_id": current_user["id"]}, {"_id": 0}).to_list(100)
+    
+    # Aggregate stats
+    total_followers = sum(acc.get("followers_count", 0) for acc in accounts)
+    total_following = sum(acc.get("following_count", 0) for acc in accounts)
+    total_posts = sum(acc.get("posts_count", 0) for acc in accounts)
+    
+    # Get automation tasks count
+    automation_tasks = await db.automation_tasks.count_documents({"user_id": current_user["id"], "is_active": True})
+    
+    # Get scheduled posts count
+    scheduled_posts = await db.posts.count_documents({"user_id": current_user["id"], "is_scheduled": True, "is_posted": False})
+    
+    return {
+        "total_accounts": len(accounts),
+        "total_followers": total_followers,
+        "total_following": total_following,
+        "total_posts": total_posts,
+        "active_automations": automation_tasks,
+        "scheduled_posts": scheduled_posts
+    }
+
 
 # Include the router in the main app
 app.include_router(api_router)

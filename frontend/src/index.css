@@ -8,13 +8,13 @@
 
 body {
     margin: 0;
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
 }
 
 @layer base {
@@ -50,7 +50,8 @@ code {
         @apply bg-[#09090b] text-foreground;
     }
     h1, h2, h3, h4, h5, h6 {
-        @apply font-outfit font-bold;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
     }
 }
 

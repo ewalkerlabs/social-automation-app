@@ -472,7 +472,7 @@ async def get_whitelist(current_user: dict = Depends(get_current_user)):
     return items
 
 
-@api_router.post("/whitelist", response_model=WhitelistItem])
+@api_router.post("/whitelist", response_model=WhitelistItem)
 async def add_to_whitelist(item_create: WhitelistCreate, current_user: dict = Depends(get_current_user)):
     item = WhitelistItem(
         user_id=current_user["id"],

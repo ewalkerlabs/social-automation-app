@@ -1,16 +1,106 @@
 {
   "summary": {
-    "total_tests": 1,
-    "passed_tests": 0,
-    "success_rate": 0.0,
-    "timestamp": "2025-12-14T20:15:35.207590"
+    "total_tests": 16,
+    "passed_tests": 16,
+    "success_rate": 100.0,
+    "timestamp": "2025-12-14T20:16:21.940771"
   },
   "detailed_results": [
     {
       "test_name": "User Registration",
-      "success": false,
-      "details": "Status: 502, Expected: 200, Response: ",
-      "timestamp": "2025-12-14T20:15:35.206701"
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:17.301681"
+    },
+    {
+      "test_name": "Register for Login Test",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:17.560508"
+    },
+    {
+      "test_name": "User Login",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:17.818380"
+    },
+    {
+      "test_name": "Create Social Account",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:17.865629"
+    },
+    {
+      "test_name": "Get Social Accounts",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:17.907453"
+    },
+    {
+      "test_name": "AI Content Generation",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.490707"
+    },
+    {
+      "test_name": "Create Post",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.538410"
+    },
+    {
+      "test_name": "Get Posts",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.594626"
+    },
+    {
+      "test_name": "Create Automation Task",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.653541"
+    },
+    {
+      "test_name": "Get Automation Tasks",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.689847"
+    },
+    {
+      "test_name": "Analytics Overview",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.732258"
+    },
+    {
+      "test_name": "Activity Logs",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.770982"
+    },
+    {
+      "test_name": "Create Blacklist Item",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.817614"
+    },
+    {
+      "test_name": "Get Blacklist",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.852914"
+    },
+    {
+      "test_name": "Create Whitelist Item",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.899647"
+    },
+    {
+      "test_name": "Get Whitelist",
+      "success": true,
+      "details": "Status: 200, Expected: 200",
+      "timestamp": "2025-12-14T20:16:21.939845"
     }
   ]
 }

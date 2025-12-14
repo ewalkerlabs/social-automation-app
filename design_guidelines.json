@@ -1,0 +1,188 @@
+{
+  "identity": {
+    "name": "E1",
+    "mission": "Create a top 1% social media automation dashboard that feels like a futuristic control center, not a spreadsheet.",
+    "archetype": "Electric & Neon (Future, Speed, Disruption)",
+    "principles": [
+      "Fusion over Imitation: Mix 'Bloomberg Terminal' density with 'Cyberpunk' aesthetics.",
+      "Emotion First: The user should feel powerful and omniscient.",
+      "Content is King: Data is the hero. Charts and metrics must pop against the dark void.",
+      "Contrast: High-contrast neon accents against deep matte backgrounds."
+    ]
+  },
+  "typography": {
+    "strategy": "The Editorial Future",
+    "headings": {
+      "font_family": "Outfit, sans-serif",
+      "weight": "700",
+      "tracking": "-0.02em",
+      "usage": "Use for all section titles, modal headers, and major KPIs. DO NOT use Inter."
+    },
+    "body": {
+      "font_family": "Manrope, sans-serif",
+      "weight": "400",
+      "usage": "Use for all standard text, table data, and form inputs."
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "usage": "Use for API keys, automation logs, and code snippets."
+    },
+    "installation": "import '@fontsource/outfit'; import '@fontsource/manrope'; import '@fontsource/jetbrains-mono';"
+  },
+  "colors": {
+    "palette_name": "Neon Command",
+    "mode": "dark",
+    "backgrounds": {
+      "app_bg": "#09090b",
+      "card_bg": "#18181b",
+      "sidebar_bg": "#000000",
+      "input_bg": "#27272a"
+    },
+    "primary": {
+      "main": "#8b5cf6",
+      "hover": "#7c3aed",
+      "foreground": "#ffffff",
+      "description": "Electric Violet. Use for primary actions (Post, Schedule, Save)."
+    },
+    "accents": {
+      "success": "#10b981",
+      "warning": "#f59e0b",
+      "error": "#ef4444",
+      "info": "#06b6d4",
+      "automation_active": "#d946ef"
+    },
+    "text": {
+      "primary": "#f4f4f5",
+      "secondary": "#a1a1aa",
+      "muted": "#52525b"
+    },
+    "borders": {
+      "default": "#27272a",
+      "active": "#3f3f46"
+    }
+  },
+  "visual_enhancers": {
+    "surface_strategies": [
+      {
+        "name": "The Tracing Beam",
+        "usage": "Active Automation Cards",
+        "css_classes": "relative overflow-hidden border border-violet-500/50 shadow-[0_0_15px_rgba(139,92,246,0.3)]"
+      },
+      {
+        "name": "Glassmorphism (Crystal)",
+        "usage": "Sticky Headers, Floating Actions",
+        "css_classes": "bg-black/60 backdrop-blur-xl border-b border-white/10"
+      },
+      {
+        "name": "Grid Borders",
+        "usage": "Data Tables, Analytics Sections",
+        "css_classes": "border-r border-b border-white/5"
+      }
+    ],
+    "decorations": [
+      "Use subtle 'noise' texture overlays on the main background to reduce digital flatness.",
+      "Use 'glow' effects on key metrics (e.g., drop-shadow-[0_0_10px_rgba(16,185,129,0.5)] for positive growth)."
+    ]
+  },
+  "component_strategies": {
+    "buttons": {
+      "style": "Sharp edges or minimal rounding (rounded-md). High contrast.",
+      "hover": "Transform: translateY(-1px). Shadow glow."
+    },
+    "cards": {
+      "style": "Flat background (#18181b), 1px subtle border (#27272a). No default shadow.",
+      "hover": "Border color lightens (#3f3f46)."
+    },
+    "inputs": {
+      "style": "Deep background (#27272a), borderless or subtle border. Focus ring: Violet."
+    },
+    "modals": {
+      "style": "Glassmorphism backdrop. Sharp corners. Minimalist."
+    },
+    "charts": {
+      "library": "Recharts (via Shadcn)",
+      "style": "Minimalist axes. Neon lines. Tooltips must be dark glass."
+    }
+  },
+  "grids": {
+    "dashboard": {
+      "name": "The Control Room",
+      "classes": "grid grid-cols-1 md:grid-cols-4 gap-4",
+      "rules": [
+        "Summary metrics: col-span-1",
+        "Main Chart: col-span-2 row-span-2",
+        "Activity Feed: col-span-1 row-span-2"
+      ]
+    },
+    "marketing": {
+      "name": "The Tetris Grid",
+      "classes": "grid grid-cols-1 md:grid-cols-12 gap-8",
+      "rules": [
+        "Hero: col-span-full md:col-span-8",
+        "Feature: col-span-4"
+      ]
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-200 ease-out",
+    "micro_interactions": "Hover states must be instant but smooth. Active states should have a 'click' feel (scale-95).",
+    "page_load": "Staggered fade-in for dashboard widgets."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text is at least WCAG AA compliant. Use lighter grays for text on dark backgrounds.",
+    "focus": "Visible focus rings (ring-2 ring-violet-500) for keyboard navigation.",
+    "reduced_motion": "Respect prefers-reduced-motion media query."
+  },
+  "media": {
+    "icons": "Lucide React (default). Use thin strokes (1.5px) for elegance.",
+    "images": "Use high-quality, dark-themed photography. Avoid generic stock photos."
+  },
+  "image_urls": {
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1590415914114-935b37182a76?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "user_avatar",
+        "description": "Studio lighting portrait"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1664817550969-5e76adc4a3fe?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "user_avatar",
+        "description": "Modern professional"
+      }
+    ],
+    "backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1760112783563-514867b4c2ed?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "hero_bg",
+        "description": "Abstract neon data flow"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1762279389006-43963a0cee55?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "section_bg",
+        "description": "Dark tech lines"
+      }
+    ],
+    "placeholders": [
+      {
+        "url": "https://images.unsplash.com/photo-1751200065697-4461cc2b43cb?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "category": "workspace",
+        "description": "Dark mode workspace"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. INSTALL FONTS: Run 'npm install @fontsource/outfit @fontsource/manrope @fontsource/jetbrains-mono' immediately.",
+    "2. CONFIGURE TAILWIND: Update tailwind.config.js to include the new colors and fonts.",
+    "3. OVERRIDE SHADCN: Go into /components/ui and strip out the default 'border-input' and 'bg-background' where they conflict with the Neon Command palette.",
+    "4. LAYOUT FIRST: Build the 'Control Room' grid layout for the dashboard before adding widgets.",
+    "5. USE SONNER: Replace all alerts with Sonner toasts.",
+    "6. DATA-TESTID: Add data-testid to every interactive element (buttons, inputs, cards)."
+  ],
+  "universal_guidelines": [
+    "Do not use gradients for backgrounds; use them for accents only.",
+    "Avoid 'Inter' font. Use 'Outfit' for headings.",
+    "Use 2-3x more padding than you think is necessary.",
+    "Every interaction needs a micro-animation.",
+    "Dark mode is the default and ONLY mode for this MVP."
+  ]
+}

@@ -21,8 +21,7 @@ const Dashboard = ({ onLogout, API }) => {
 
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem('token');
-      const headers = { Authorization: `Bearer ${token}` };
+      const headers = getAuthHeaders();
 
       const [analyticsRes, accountsRes, activitiesRes] = await Promise.all([
         axios.get(`${API}/analytics/overview`, { headers }),

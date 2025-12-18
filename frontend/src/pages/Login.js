@@ -51,8 +51,8 @@ const Login = ({ onLogin, API }) => {
               onClick={() => setIsLogin(true)}
               className={`flex-1 ${
                 isLogin
-                  ? 'bg-[#8b5cf6] text-white hover:bg-[#7c3aed]'
-                  : 'bg-transparent text-[#a1a1aa] hover:bg-[#27272a]'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  : 'bg-transparent text-muted-foreground hover:bg-secondary'
               }`}
               data-testid="login-tab"
             >
@@ -63,8 +63,8 @@ const Login = ({ onLogin, API }) => {
               onClick={() => setIsLogin(false)}
               className={`flex-1 ${
                 !isLogin
-                  ? 'bg-[#8b5cf6] text-white hover:bg-[#7c3aed]'
-                  : 'bg-transparent text-[#a1a1aa] hover:bg-[#27272a]'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  : 'bg-transparent text-muted-foreground hover:bg-secondary'
               }`}
               data-testid="register-tab"
             >
@@ -74,7 +74,7 @@ const Login = ({ onLogin, API }) => {
 
           <form onSubmit={handleSubmit} className="space-y-6" data-testid="auth-form">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-[#f4f4f5]">
+              <Label htmlFor="email" className="text-foreground">
                 Email
               </Label>
               <Input
@@ -84,13 +84,13 @@ const Login = ({ onLogin, API }) => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="bg-[#27272a] border-[#3f3f46] text-[#f4f4f5] focus:ring-[#8b5cf6]"
+                className="bg-input border-border text-foreground focus:ring-primary"
                 data-testid="email-input"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-[#f4f4f5]">
+              <Label htmlFor="password" className="text-foreground">
                 Password
               </Label>
               <Input
@@ -100,7 +100,7 @@ const Login = ({ onLogin, API }) => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="bg-[#27272a] border-[#3f3f46] text-[#f4f4f5] focus:ring-[#8b5cf6]"
+                className="bg-input border-border text-foreground focus:ring-primary"
                 data-testid="password-input"
               />
             </div>
@@ -108,7 +108,7 @@ const Login = ({ onLogin, API }) => {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#8b5cf6] hover:bg-[#7c3aed] text-white font-medium py-6 transition-all duration-200 hover:-translate-y-0.5"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-6 transition-all duration-200 hover:-translate-y-0.5"
               data-testid="submit-button"
             >
               {loading ? 'Processing...' : isLogin ? 'Sign In' : 'Create Account'}
@@ -116,7 +116,7 @@ const Login = ({ onLogin, API }) => {
           </form>
         </div>
 
-        <p className="text-center text-[#52525b] text-sm mt-6 font-manrope">
+        <p className="text-center text-muted-foreground text-sm mt-6 font-manrope">
           Demo app with simulated data • No real social media connections
         </p>
       </div>

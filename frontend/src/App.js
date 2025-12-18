@@ -51,8 +51,8 @@ function App() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#09090b]">
-        <div className="text-[#8b5cf6] text-xl font-outfit">Loading...</div>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="text-primary text-xl font-outfit">Loading...</div>
       </div>
     );
   }

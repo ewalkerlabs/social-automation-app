@@ -4,18 +4,15 @@ import { toast } from 'sonner';
 import Layout from '../components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Label } from '../components/ui/label';
-import { Input } from '../components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { Zap, Play, Pause, Trash2, Plus } from 'lucide-react';
+import { Zap, Trash2, Plus, Sparkles } from 'lucide-react';
 import { Switch } from '../components/ui/switch';
+import AutomationWizard from '../components/AutomationWizard';
 
 const AutomationManager = ({ onLogout, API }) => {
   const [tasks, setTasks] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
   const [formData, setFormData] = useState({
     account_id: '',
     platform: '',

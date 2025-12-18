@@ -323,6 +323,250 @@ const Step8Share = ({ data, onChange }) => {
         </CardContent>
       </Card>
 
+      {/* AI Caption Assistant */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="text-lg font-outfit text-foreground flex items-center gap-2">
+            <ImageIcon size={20} className="text-primary" />
+            AI Caption Assistant (Optional)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Upload or preview media to generate AI-powered, Instagram-optimized captions based on visual content.
+          </p>
+
+          {/* Media Preview */}
+          <div>
+            <Label className="text-foreground mb-2 block">Media Preview</Label>
+            {data.aiPreviewMedia ? (
+              <div className="relative border-2 border-border rounded-lg overflow-hidden">
+                <img 
+                  src={data.aiPreviewMedia} 
+                  alt="Preview" 
+                  className="w-full h-64 object-cover"
+                  data-testid="ai-media-preview"
+                />
+                <Button
+                  onClick={() => onChange({ ...data, aiPreviewMedia: null, aiGeneratedCaptions: [] })}
+                  variant="ghost"
+                  size="sm"
+                  className="absolute top-2 right-2 bg-black/50 text-white hover:bg-black/70"
+                  data-testid="remove-preview"
+                >
+                  <Trash2 size={16} />
+                </Button>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+                <Upload size={40} className="mx-auto text-muted-foreground mb-3" />
+                <p className="text-muted-foreground mb-4">Upload an image or video to generate AI captions</p>
+                <Button 
+                  variant="outline" 
+                  className="border-primary text-primary hover:bg-primary/10"
+                  data-testid="upload-for-ai"
+                >
+                  <Upload size={16} className="mr-2" />
+                  Upload Media
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {/* AI Settings */}
+          {data.aiPreviewMedia && (
+            <div className="space-y-4 pt-4 border-t border-border">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-foreground mb-2 block">Caption Style</Label>
+                  <Select 
+                    value={data.aiCaptionStyle || 'engaging'} 
+                    onValueChange={(val) => onChange({ ...data, aiCaptionStyle: val })}
+                  >
+                    <SelectTrigger className="bg-input border-border text-foreground" data-testid="ai-style-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      <SelectItem value="engaging" className="text-foreground">Engaging & Fun</SelectItem>
+                      <SelectItem value="professional" className="text-foreground">Professional</SelectItem>
+                      <SelectItem value="inspirational" className="text-foreground">Inspirational</SelectItem>
+                      <SelectItem value="storytelling" className="text-foreground">Storytelling</SelectItem>
+                      <SelectItem value="casual" className="text-foreground">Casual</SelectItem>
+                      <SelectItem value="promotional" className="text-foreground">Promotional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-foreground mb-2 block">Tone</Label>
+                  <Select 
+                    value={data.aiCaptionTone || 'friendly'} 
+                    onValueChange={(val) => onChange({ ...data, aiCaptionTone: val })}
+                  >
+                    <SelectTrigger className="bg-input border-border text-foreground" data-testid="ai-tone-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      <SelectItem value="friendly" className="text-foreground">Friendly</SelectItem>
+                      <SelectItem value="humorous" className="text-foreground">Humorous</SelectItem>
+                      <SelectItem value="serious" className="text-foreground">Serious</SelectItem>
+                      <SelectItem value="excited" className="text-foreground">Excited</SelectItem>
+                      <SelectItem value="calm" className="text-foreground">Calm</SelectItem>
+                      <SelectItem value="motivational" className="text-foreground">Motivational</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-foreground mb-2 block">Caption Length</Label>
+                  <Select 
+                    value={data.aiCaptionLength || 'medium'} 
+                    onValueChange={(val) => onChange({ ...data, aiCaptionLength: val })}
+                  >
+                    <SelectTrigger className="bg-input border-border text-foreground" data-testid="ai-length-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      <SelectItem value="short" className="text-foreground">Short (1-2 lines)</SelectItem>
+                      <SelectItem value="medium" className="text-foreground">Medium (3-5 lines)</SelectItem>
+                      <SelectItem value="long" className="text-foreground">Long (6+ lines)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-foreground mb-2 block">Hashtags</Label>
+                  <Select 
+                    value={data.aiHashtagUsage || 'moderate'} 
+                    onValueChange={(val) => onChange({ ...data, aiHashtagUsage: val })}
+                  >
+                    <SelectTrigger className="bg-input border-border text-foreground" data-testid="ai-hashtag-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      <SelectItem value="none" className="text-foreground">None</SelectItem>
+                      <SelectItem value="minimal" className="text-foreground">Minimal (3-5)</SelectItem>
+                      <SelectItem value="moderate" className="text-foreground">Moderate (6-10)</SelectItem>
+                      <SelectItem value="maximum" className="text-foreground">Maximum (11-15)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-foreground mb-2 block">Mentions</Label>
+                  <Select 
+                    value={data.aiMentionUsage || 'none'} 
+                    onValueChange={(val) => onChange({ ...data, aiMentionUsage: val })}
+                  >
+                    <SelectTrigger className="bg-input border-border text-foreground" data-testid="ai-mention-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border">
+                      <SelectItem value="none" className="text-foreground">None</SelectItem>
+                      <SelectItem value="tagged" className="text-foreground">Use Tagged Users</SelectItem>
+                      <SelectItem value="dynamic" className="text-foreground">Dynamic Tags</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <Button
+                onClick={() => {
+                  // Simulate AI generation
+                  const mockCaptions = [
+                    "Living my best life! ✨ Every moment counts, and I'm here for all of it. What's your favorite way to spend your day? #lifestyle #inspiration #dailyvibes",
+                    "Just another day in paradise 🌴 Taking time to appreciate the little things that make life beautiful. Tag someone who needs to see this! #blessed #gratitude #positivevibes",
+                    "Creating memories one photo at a time 📸 Life is too short not to capture these amazing moments. What are you grateful for today? #photography #memories #liveauthentic"
+                  ];
+                  onChange({ ...data, aiGeneratedCaptions: mockCaptions });
+                }}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                data-testid="generate-ai-captions"
+              >
+                <Sparkles size={18} className="mr-2" />
+                Generate AI Captions
+              </Button>
+            </div>
+          )}
+
+          {/* Generated Captions */}
+          {data.aiGeneratedCaptions && data.aiGeneratedCaptions.length > 0 && (
+            <div className="space-y-3 pt-4 border-t border-border">
+              <div className="flex items-center justify-between">
+                <Label className="text-foreground">Generated Captions ({data.aiGeneratedCaptions.length})</Label>
+                <Button
+                  onClick={() => onChange({ ...data, aiGeneratedCaptions: [] })}
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground"
+                  data-testid="clear-ai-captions"
+                >
+                  Clear All
+                </Button>
+              </div>
+              
+              {data.aiGeneratedCaptions.map((caption, index) => (
+                <Card key={index} className="bg-secondary/30 border-border" data-testid={`ai-caption-${index}`}>
+                  <CardContent className="p-4">
+                    <p className="text-sm text-foreground mb-3 whitespace-pre-wrap">{caption}</p>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          const newCaptions = [...(data.captions || []), caption];
+                          onChange({ ...data, captions: newCaptions });
+                        }}
+                        size="sm"
+                        variant="outline"
+                        className="border-primary text-primary hover:bg-primary/10"
+                        data-testid={`insert-caption-${index}`}
+                      >
+                        <Plus size={14} className="mr-1" />
+                        Insert into Captions
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          // Copy to clipboard
+                          navigator.clipboard.writeText(caption);
+                        }}
+                        size="sm"
+                        variant="outline"
+                        className="border-border"
+                        data-testid={`copy-caption-${index}`}
+                      >
+                        Copy
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+
+              <Button
+                onClick={() => {
+                  // Insert all captions
+                  const newCaptions = [...(data.captions || []), ...(data.aiGeneratedCaptions || [])];
+                  onChange({ ...data, captions: newCaptions, aiGeneratedCaptions: [] });
+                }}
+                variant="outline"
+                className="w-full border-primary text-primary hover:bg-primary/10"
+                data-testid="insert-all-captions"
+              >
+                <Plus size={16} className="mr-2" />
+                Insert All Captions into Pool
+              </Button>
+            </div>
+          )}
+
+          <div className="bg-secondary/30 border border-border rounded-lg p-3">
+            <p className="text-xs text-muted-foreground">
+              <strong>How it works:</strong> Upload media → Adjust settings → Generate captions → Insert your favorites into the caption pool. 
+              AI-generated captions support all dynamic tags and integrate seamlessly with your automation.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Captions */}
       <Card className="bg-card border-border">
         <CardHeader>

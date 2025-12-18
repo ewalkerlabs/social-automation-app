@@ -110,21 +110,45 @@ const AutomationManager = ({ onLogout, API }) => {
     );
   }
 
+  if (showWizard) {
+    return (
+      <Layout onLogout={onLogout}>
+        <div className="flex-1 overflow-auto">
+          <div className="glass-header sticky top-0 z-10 px-8 py-6">
+            <div className="flex items-center gap-3 mb-2">
+              <Sparkles size={28} className="text-primary" />
+              <h2 className="text-3xl font-outfit font-bold text-foreground" data-testid="wizard-title">Advanced Automation Builder</h2>
+            </div>
+            <p className="text-muted-foreground font-manrope">Configure powerful, multi-step automation workflows</p>
+          </div>
+          <div className="p-8">
+            <AutomationWizard 
+              accounts={accounts}
+              onSave={handleSaveAutomation}
+              onCancel={() => setShowWizard(false)}
+            />
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout onLogout={onLogout}>
       <div className="flex-1 overflow-auto">
         <div className="glass-header sticky top-0 z-10 px-8 py-6 flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-outfit font-bold text-[#f4f4f5]" data-testid="automation-title">Automation Manager</h2>
-            <p className="text-[#a1a1aa] mt-1 font-manrope">Set up and manage your automation tasks</p>
+            <h2 className="text-3xl font-outfit font-bold text-foreground" data-testid="automation-title">Automation Manager</h2>
+            <p className="text-muted-foreground mt-1 font-manrope">Set up and manage your automation tasks</p>
           </div>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-[#8b5cf6] hover:bg-[#7c3aed]" data-testid="create-automation-button">
-                <Plus size={18} className="mr-2" />
-                New Automation
-              </Button>
-            </DialogTrigger>
+          <Button 
+            onClick={() => setShowWizard(true)}
+            className="bg-primary hover:bg-primary/90 text-primary-foreground" 
+            data-testid="create-automation-button"
+          >
+            <Plus size={18} className="mr-2" />
+            New Advanced Automation
+          </Button>
             <DialogContent className="bg-[#18181b] border-[#27272a] text-[#f4f4f5] max-w-md">
               <DialogHeader>
                 <DialogTitle className="text-2xl font-outfit">Create Automation Task</DialogTitle>

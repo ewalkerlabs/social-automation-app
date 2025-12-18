@@ -51,28 +51,32 @@ const Step11Review = ({ data }) => {
         <CardContent className="space-y-4">
           <div>
             <span className="text-sm text-muted-foreground">Task Name:</span>
-            <p className="text-foreground font-medium">{data.taskName || 'Untitled Automation'}</p>
+            <p className="text-foreground font-medium">{data?.taskName || 'Untitled Automation'}</p>
           </div>
           
           <div>
             <span className="text-sm text-muted-foreground">Enabled Automations:</span>
             <div className="flex flex-wrap gap-2 mt-2">
-              {enabledAutomations.map((type) => (
-                <span key={type} className="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm capitalize">
-                  {type}
-                </span>
-              ))}
+              {enabledAutomations.length > 0 ? (
+                enabledAutomations.map((type) => (
+                  <span key={type} className="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm capitalize">
+                    {type}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-muted-foreground">None selected</span>
+              )}
             </div>
           </div>
 
           <div>
             <span className="text-sm text-muted-foreground">Selected Accounts:</span>
-            <p className="text-foreground font-medium">{data.selectedAccounts.length} account(s)</p>
+            <p className="text-foreground font-medium">{data?.selectedAccounts?.length || 0} account(s)</p>
           </div>
 
           <div>
             <span className="text-sm text-muted-foreground">Run Frequency:</span>
-            <p className="text-foreground font-medium capitalize">{data.runFrequency}</p>
+            <p className="text-foreground font-medium capitalize">{data?.runFrequency || 'Not set'}</p>
           </div>
         </CardContent>
       </Card>

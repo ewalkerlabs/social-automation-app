@@ -127,22 +127,28 @@ const Settings = ({ onLogout, API, theme, onToggleTheme }) => {
           </Card>
 
           {/* Appearance */}
-          <Card className="bg-[#18181b] border-[#27272a]" data-testid="appearance-card">
+          <Card className="bg-card border-border" data-testid="appearance-card">
             <CardHeader>
-              <CardTitle className="text-xl font-outfit text-[#f4f4f5] flex items-center gap-2">
-                <Palette size={24} className="text-[#d946ef]" />
+              <CardTitle className="text-xl font-outfit text-foreground flex items-center gap-2">
+                <Palette size={24} className="text-primary" />
                 Appearance
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between py-3 border-b border-border">
                 <div>
-                  <div className="text-[#f4f4f5] font-medium">Dark Mode</div>
-                  <div className="text-sm text-[#a1a1aa]">Currently enabled (default)</div>
+                  <div className="text-foreground font-medium">Theme</div>
+                  <div className="text-sm text-muted-foreground">
+                    {theme === 'dark' ? 'Dark mode with purple accent' : 'Light mode with orange accent'}
+                  </div>
                 </div>
-                <div className="px-3 py-1 bg-[#8b5cf6]/20 text-[#8b5cf6] rounded text-sm">
-                  Active
-                </div>
+                <Button 
+                  onClick={onToggleTheme}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                  data-testid="theme-toggle-button"
+                >
+                  Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode
+                </Button>
               </div>
             </CardContent>
           </Card>

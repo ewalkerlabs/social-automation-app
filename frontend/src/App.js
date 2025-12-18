@@ -20,25 +20,15 @@ function App() {
   const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    try {
-      const token = localStorage.getItem('token');
-      if (token) {
-        setIsAuthenticated(true);
-      }
-    } catch (error) {
-      console.warn('localStorage not available:', error);
+    const token = safeLocalStorage.getItem('token');
+    if (token) {
+      setIsAuthenticated(true);
     }
     
-    try {
-      // Load theme from localStorage
-      const savedTheme = localStorage.getItem('theme') || 'dark';
-      setTheme(savedTheme);
-      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-    } catch (error) {
-      console.warn('localStorage not available for theme:', error);
-      setTheme('dark');
-      document.documentElement.classList.add('dark');
-    }
+    // Load theme from localStorage
+    const savedTheme = safeLocalStorage.getItem('theme') || 'dark';
+    setTheme(savedTheme);
+    document.documentElement.classList.toggle('dark', savedTheme === 'dark');
     
     setIsLoading(false);
   }, []);
@@ -46,29 +36,17 @@ function App() {
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
-    try {
-      localStorage.setItem('theme', newTheme);
-    } catch (error) {
-      console.warn('Cannot save theme to localStorage:', error);
-    }
+    safeLocalStorage.setItem('theme', newTheme);
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
 
   const handleLogin = (token) => {
-    try {
-      localStorage.setItem('token', token);
-    } catch (error) {
-      console.warn('Cannot save token to localStorage:', error);
-    }
+    safeLocalStorage.setItem('token', token);
     setIsAuthenticated(true);
   };
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem('token');
-    } catch (error) {
-      console.warn('Cannot remove token from localStorage:', error);
-    }
+    safeLocalStorage.removeItem('token');
     setIsAuthenticated(false);
   };
 

@@ -30,21 +30,21 @@ const Login = ({ onLogin, API }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-12">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-[#8b5cf6] mb-6">
-            <Sparkles size={32} className="text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary mb-6">
+            <Sparkles size={32} className="text-primary-foreground" />
           </div>
-          <h1 className="text-4xl font-outfit font-bold text-[#f4f4f5] mb-3" data-testid="login-title">
+          <h1 className="text-4xl font-outfit font-bold text-foreground mb-3" data-testid="login-title">
             AutoMedia Hub
           </h1>
-          <p className="text-[#a1a1aa] text-lg font-manrope">
+          <p className="text-muted-foreground text-lg font-manrope">
             Automate your social media presence
           </p>
         </div>
 
-        <div className="bg-[#18181b] border border-[#27272a] rounded-lg p-8">
+        <div className="bg-card border border-border rounded-lg p-8">
           <div className="flex gap-2 mb-8">
             <Button
               type="button"

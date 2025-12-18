@@ -19,15 +19,25 @@ function App() {
   const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      setIsAuthenticated(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        setIsAuthenticated(true);
+      }
+    } catch (error) {
+      console.warn('localStorage not available:', error);
     }
     
-    // Load theme from localStorage
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-    document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    try {
+      // Load theme from localStorage
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      setTheme(savedTheme);
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    } catch (error) {
+      console.warn('localStorage not available for theme:', error);
+      setTheme('dark');
+      document.documentElement.classList.add('dark');
+    }
     
     setIsLoading(false);
   }, []);
@@ -35,7 +45,11 @@ function App() {
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
+    try {
+      localStorage.setItem('theme', newTheme);
+    } catch (error) {
+      console.warn('Cannot save theme to localStorage:', error);
+    }
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
 

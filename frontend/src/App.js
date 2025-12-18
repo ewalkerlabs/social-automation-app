@@ -75,7 +75,7 @@ function App() {
             path="/"
             element={
               isAuthenticated ? (
-                <Dashboard onLogout={handleLogout} API={API} />
+                <Dashboard onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -85,7 +85,7 @@ function App() {
             path="/content"
             element={
               isAuthenticated ? (
-                <ContentCreator onLogout={handleLogout} API={API} />
+                <ContentCreator onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -95,7 +95,7 @@ function App() {
             path="/automation"
             element={
               isAuthenticated ? (
-                <AutomationManager onLogout={handleLogout} API={API} />
+                <AutomationManager onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -105,7 +105,7 @@ function App() {
             path="/accounts"
             element={
               isAuthenticated ? (
-                <AccountsManager onLogout={handleLogout} API={API} />
+                <AccountsManager onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -115,7 +115,7 @@ function App() {
             path="/analytics"
             element={
               isAuthenticated ? (
-                <Analytics onLogout={handleLogout} API={API} />
+                <Analytics onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -125,7 +125,7 @@ function App() {
             path="/settings"
             element={
               isAuthenticated ? (
-                <Settings onLogout={handleLogout} API={API} />
+                <Settings onLogout={handleLogout} API={API} theme={theme} onToggleTheme={toggleTheme} />
               ) : (
                 <Navigate to="/login" replace />
               )

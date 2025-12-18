@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Users, Activity, Calendar, Zap } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import { getAuthHeaders } from '../utils/storage';
 
 const Dashboard = ({ onLogout, API }) => {
   const navigate = useNavigate();

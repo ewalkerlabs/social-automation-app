@@ -5,7 +5,7 @@ import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { FolderOpen, Cloud, Image as ImageIcon, Upload, Calendar, MapPin, AtSign, Plus, Trash2, Info, Shuffle } from 'lucide-react';
+import { FolderOpen, Cloud, Image as ImageIcon, Upload, Calendar, MapPin, AtSign, Plus, Trash2, Info, Shuffle, Sparkles } from 'lucide-react';
 
 const Step8Share = ({ data, onChange }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);

@@ -169,14 +169,14 @@ const AutomationManager = ({ onLogout, API }) => {
               {tasks.map((task, index) => {
                 const account = accounts.find(a => a.id === task.account_id);
                 return (
-                  <Card key={task.id} className={`bg-[#18181b] border-[#27272a] ${task.is_active ? 'glow-border' : ''}`} data-testid={`automation-task-${index}`}>
+                  <Card key={task.id} className={`bg-card border-border ${task.is_active ? 'glow-border' : ''}`} data-testid={`automation-task-${index}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div>
-                          <CardTitle className="text-lg font-outfit text-[#f4f4f5] mb-1">
+                          <CardTitle className="text-lg font-outfit text-foreground mb-1">
                             {task.task_type.charAt(0).toUpperCase() + task.task_type.slice(1)} Automation
                           </CardTitle>
-                          <p className="text-sm text-[#a1a1aa]">{account?.account_name}</p>
+                          <p className="text-sm text-muted-foreground">{account?.account_name}</p>
                         </div>
                         <Switch
                           checked={task.is_active}
@@ -188,19 +188,19 @@ const AutomationManager = ({ onLogout, API }) => {
                     <CardContent>
                       <div className="space-y-3">
                         <div className="flex items-center gap-2 text-sm">
-                          <span className="text-[#a1a1aa]">Platform:</span>
-                          <span className="text-[#f4f4f5] font-medium">{task.platform}</span>
+                          <span className="text-muted-foreground">Platform:</span>
+                          <span className="text-foreground font-medium">{task.platform}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm">
-                          <span className="text-[#a1a1aa]">Frequency:</span>
-                          <span className="text-[#f4f4f5] font-medium">{task.run_frequency}</span>
+                          <span className="text-muted-foreground">Frequency:</span>
+                          <span className="text-foreground font-medium">{task.run_frequency}</span>
                         </div>
                         {task.target_criteria?.keywords && task.target_criteria.keywords.length > 0 && (
                           <div className="text-sm">
-                            <span className="text-[#a1a1aa]">Keywords:</span>
+                            <span className="text-muted-foreground">Keywords:</span>
                             <div className="flex flex-wrap gap-2 mt-2">
                               {task.target_criteria.keywords.map((keyword, i) => (
-                                <span key={i} className="px-2 py-1 bg-[#27272a] text-[#f4f4f5] rounded text-xs">
+                                <span key={i} className="px-2 py-1 bg-secondary text-foreground rounded text-xs">
                                   {keyword}
                                 </span>
                               ))}
@@ -208,8 +208,8 @@ const AutomationManager = ({ onLogout, API }) => {
                           </div>
                         )}
                         <div className="flex items-center gap-2 pt-2">
-                          <div className={`w-2 h-2 rounded-full ${task.is_active ? 'bg-[#10b981]' : 'bg-[#52525b]'}`}></div>
-                          <span className="text-xs text-[#a1a1aa]">
+                          <div className={`w-2 h-2 rounded-full ${task.is_active ? 'bg-green-500' : 'bg-muted-foreground'}`}></div>
+                          <span className="text-xs text-muted-foreground">
                             {task.is_active ? 'Active' : 'Inactive'}
                           </span>
                         </div>
@@ -217,7 +217,7 @@ const AutomationManager = ({ onLogout, API }) => {
                           onClick={() => deleteTask(task.id)}
                           variant="ghost"
                           size="sm"
-                          className="w-full text-[#ef4444] hover:text-[#ef4444] hover:bg-[#27272a] mt-2"
+                          className="w-full text-destructive hover:text-destructive hover:bg-secondary mt-2"
                           data-testid={`delete-task-${index}`}
                         >
                           <Trash2 size={16} className="mr-2" />

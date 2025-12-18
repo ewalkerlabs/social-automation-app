@@ -16,11 +16,11 @@ const Layout = ({ children, onLogout }) => {
   ];
 
   return (
-    <div className="flex h-screen bg-[#09090b]">
+    <div className="flex h-screen bg-background">
       {/* Sidebar */}
-      <div className="w-64 bg-[#000000] border-r border-[#27272a] flex flex-col">
-        <div className="p-6 border-b border-[#27272a]">
-          <h1 className="text-2xl font-outfit font-bold text-[#8b5cf6]" data-testid="app-logo">AutoMedia Hub</h1>
+      <div className="w-64 bg-card border-r border-border flex flex-col">
+        <div className="p-6 border-b border-border">
+          <h1 className="text-2xl font-outfit font-bold text-primary" data-testid="app-logo">AutoMedia Hub</h1>
         </div>
         <nav className="flex-1 p-4 space-y-2">
           {navItems.map((item) => {
@@ -31,8 +31,8 @@ const Layout = ({ children, onLogout }) => {
                 <div
                   className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200 ${
                     isActive
-                      ? 'bg-[#8b5cf6] text-white'
-                      : 'text-[#a1a1aa] hover:bg-[#18181b] hover:text-[#f4f4f5]'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                   }`}
                 >
                   <Icon size={20} strokeWidth={1.5} />
@@ -42,11 +42,11 @@ const Layout = ({ children, onLogout }) => {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-[#27272a]">
+        <div className="p-4 border-t border-border">
           <Button
             onClick={onLogout}
             variant="ghost"
-            className="w-full justify-start text-[#ef4444] hover:text-[#ef4444] hover:bg-[#18181b]"
+            className="w-full justify-start text-destructive hover:text-destructive hover:bg-secondary"
             data-testid="logout-button"
           >
             <LogOut size={20} strokeWidth={1.5} className="mr-3" />

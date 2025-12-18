@@ -3,11 +3,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 
 const Step11Review = ({ data }) => {
-  const enabledAutomations = Object.entries(data.automationTypes)
-    .filter(([_, enabled]) => enabled)
-    .map(([type, _]) => type);
+  const enabledAutomations = data?.automationTypes 
+    ? Object.entries(data.automationTypes)
+        .filter(([_, enabled]) => enabled)
+        .map(([type, _]) => type)
+    : [];
 
   const calculateRiskLevel = () => {
+    if (!data?.automationTypes) return 'low';
     if (data.automationTypes.comment || data.automationTypes.dm) return 'high';
     if (data.automationTypes.share) return 'medium';
     return 'low';

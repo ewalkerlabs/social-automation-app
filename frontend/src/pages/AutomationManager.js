@@ -153,13 +153,14 @@ const AutomationManager = ({ onLogout, API }) => {
 
         <div className="p-8">
           {tasks.length === 0 ? (
-            <Card className="bg-[#18181b] border-[#27272a]">
+            <Card className="bg-card border-border">
               <CardContent className="text-center py-16">
-                <Zap size={48} className="mx-auto text-[#52525b] mb-4" />
-                <h3 className="text-xl font-outfit text-[#f4f4f5] mb-2">No Automation Tasks Yet</h3>
-                <p className="text-[#a1a1aa] mb-6">Create your first automation task to get started</p>
-                <Button onClick={() => setDialogOpen(true)} className="bg-[#8b5cf6] hover:bg-[#7c3aed]" data-testid="create-first-automation-button">
-                  Create Automation
+                <Zap size={48} className="mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-xl font-outfit text-foreground mb-2">No Automation Tasks Yet</h3>
+                <p className="text-muted-foreground mb-6">Create your first advanced automation to get started</p>
+                <Button onClick={() => setShowWizard(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground" data-testid="create-first-automation-button">
+                  <Sparkles size={18} className="mr-2" />
+                  Create Advanced Automation
                 </Button>
               </CardContent>
             </Card>

@@ -8,7 +8,7 @@ import { Separator } from '../components/ui/separator';
 import { toast } from 'sonner';
 import { Shield, Bell, Palette } from 'lucide-react';
 
-const Settings = ({ onLogout, API }) => {
+const Settings = ({ onLogout, API, theme, onToggleTheme }) => {
   const [settings, setSettings] = useState({
     notifications: true,
     emailAlerts: false,

@@ -54,12 +54,20 @@ function App() {
   };
 
   const handleLogin = (token) => {
-    localStorage.setItem('token', token);
+    try {
+      localStorage.setItem('token', token);
+    } catch (error) {
+      console.warn('Cannot save token to localStorage:', error);
+    }
     setIsAuthenticated(true);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    try {
+      localStorage.removeItem('token');
+    } catch (error) {
+      console.warn('Cannot remove token from localStorage:', error);
+    }
     setIsAuthenticated(false);
   };
 

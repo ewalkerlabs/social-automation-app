@@ -7,6 +7,7 @@ import ContentCreator from './pages/ContentCreator';
 import AutomationManager from './pages/AutomationManager';
 import AccountsManager from './pages/AccountsManager';
 import Analytics from './pages/Analytics';
+import AdvancedAnalytics from './pages/AdvancedAnalytics';
 import Settings from './pages/Settings';
 import { safeLocalStorage } from './utils/storage';
 import './App.css';

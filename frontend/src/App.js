@@ -8,6 +8,7 @@ import AutomationManager from './pages/AutomationManager';
 import AccountsManager from './pages/AccountsManager';
 import Analytics from './pages/Analytics';
 import Settings from './pages/Settings';
+import { safeLocalStorage } from './utils/storage';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;

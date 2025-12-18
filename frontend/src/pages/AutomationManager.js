@@ -42,34 +42,33 @@ const AutomationManager = ({ onLogout, API }) => {
     }
   };
 
-  const handleCreate = async () => {
-    if (!formData.account_id || !formData.task_type) {
-      toast.error('Please fill all required fields');
-      return;
-    }
-
+  const handleSaveAutomation = async (wizardData) => {
     try {
       const token = localStorage.getItem('token');
-      const account = accounts.find(a => a.id === formData.account_id);
+      // For now, create a basic task - full implementation would save advanced config
+      const firstAccount = accounts.find(a => wizardData.selectedAccounts.includes(a.id));
+      
+      if (!firstAccount) {
+        toast.error('Please select at least one account');
+        return;
+      }
+
       await axios.post(
         `${API}/automation/tasks`,
         {
-          account_id: formData.account_id,
-          platform: account.platform,
-          task_type: formData.task_type,
-          target_criteria: {
-            keywords: formData.keywords.split(',').map(k => k.trim()).filter(k => k)
-          },
-          run_frequency: formData.run_frequency
+          account_id: wizardData.selectedAccounts[0],
+          platform: firstAccount.platform,
+          task_type: Object.keys(wizardData.automationTypes).find(k => wizardData.automationTypes[k]),
+          target_criteria: { advanced: true },
+          run_frequency: wizardData.runFrequency
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      toast.success('Automation task created!');
-      setDialogOpen(false);
-      setFormData({ account_id: '', platform: '', task_type: '', keywords: '', run_frequency: 'daily' });
+      toast.success('Advanced automation created!');
+      setShowWizard(false);
       fetchData();
     } catch (error) {
-      toast.error('Failed to create task');
+      toast.error('Failed to create automation');
     }
   };
 

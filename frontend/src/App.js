@@ -117,7 +117,7 @@ function App() {
             path="/analytics"
             element={
               isAuthenticated ? (
-                <Analytics onLogout={handleLogout} API={API} theme={theme} />
+                <AdvancedAnalytics onLogout={handleLogout} API={API} theme={theme} />
               ) : (
                 <Navigate to="/login" replace />
               )

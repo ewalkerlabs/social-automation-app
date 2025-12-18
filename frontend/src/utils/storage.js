@@ -30,3 +30,14 @@ export const safeLocalStorage = {
     }
   }
 };
+
+// Helper to get auth token
+export const getAuthToken = () => {
+  return safeLocalStorage.getItem('token');
+};
+
+// Helper to get auth headers
+export const getAuthHeaders = () => {
+  const token = getAuthToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};

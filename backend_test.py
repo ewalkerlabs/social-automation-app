@@ -95,24 +95,6 @@ class AIImageGeneratorTester:
             self.log_test(name, False, f"Exception: {str(e)}")
             return None
 
-    def test_auth_register(self):
-        """Test user registration"""
-        test_email = f"test_{datetime.now().strftime('%H%M%S')}@example.com"
-        data = {"email": test_email, "password": "TestPass123!"}
-        
-        response = self.run_test(
-            "User Registration",
-            "POST",
-            "auth/register",
-            200,
-            data=data
-        )
-        
-        if response and 'access_token' in response:
-            self.token = response['access_token']
-            return True
-        return False
-
     def test_auth_login(self):
         """Test user login with demo credentials"""
         login_data = {"email": "demo@example.com", "password": "password123"}
@@ -126,6 +108,25 @@ class AIImageGeneratorTester:
         
         if login_response and 'access_token' in login_response:
             self.token = login_response['access_token']
+            print(f"   Token obtained: {self.token[:20]}...")
+            return True
+        return False
+
+    def test_auth_register(self):
+        """Test user registration as fallback"""
+        test_email = f"test_{datetime.now().strftime('%H%M%S')}@example.com"
+        data = {"email": test_email, "password": "TestPass123!"}
+        
+        response = self.run_test(
+            "User Registration (Fallback)",
+            "POST",
+            "auth/register",
+            200,
+            data=data
+        )
+        
+        if response and 'access_token' in response:
+            self.token = response['access_token']
             print(f"   Token obtained: {self.token[:20]}...")
             return True
         return False
@@ -240,201 +241,6 @@ class AIImageGeneratorTester:
             print(f"   Edited image media ID: {response['media_id']}")
             return response['media_id']
         return None
-
-    def test_create_social_account(self):
-        """Test creating a social media account"""
-        data = {
-            "platform": "twitter",
-            "account_name": "Test Account",
-            "account_username": "testuser123"
-        }
-        
-        response = self.run_test(
-            "Create Social Account",
-            "POST",
-            "accounts",
-            200,
-            data=data
-        )
-        
-        if response and 'id' in response:
-            self.account_id = response['id']
-            return True
-        return False
-
-    def test_get_accounts(self):
-        """Test getting user's accounts"""
-        response = self.run_test(
-            "Get Social Accounts",
-            "GET",
-            "accounts",
-            200
-        )
-        return response is not None
-
-    def test_ai_content_generation(self):
-        """Test AI content generation"""
-        if not self.account_id:
-            self.log_test("AI Content Generation", False, "No account available for testing")
-            return False
-            
-        data = {
-            "prompt": "Write a motivational post about productivity",
-            "platform": "twitter",
-            "max_length": 280
-        }
-        
-        response = self.run_test(
-            "AI Content Generation",
-            "POST",
-            "ai/generate-content",
-            200,
-            data=data
-        )
-        
-        return response is not None and 'content' in response
-
-    def test_create_post(self):
-        """Test creating a post"""
-        if not self.account_id:
-            self.log_test("Create Post", False, "No account available for testing")
-            return False
-            
-        data = {
-            "account_id": self.account_id,
-            "platform": "twitter",
-            "content": "This is a test post from AutoMedia Hub!",
-            "media_urls": [],
-            "is_scheduled": False
-        }
-        
-        response = self.run_test(
-            "Create Post",
-            "POST",
-            "posts",
-            200,
-            data=data
-        )
-        
-        return response is not None
-
-    def test_get_posts(self):
-        """Test getting user's posts"""
-        response = self.run_test(
-            "Get Posts",
-            "GET",
-            "posts",
-            200
-        )
-        return response is not None
-
-    def test_create_automation_task(self):
-        """Test creating an automation task"""
-        if not self.account_id:
-            self.log_test("Create Automation Task", False, "No account available for testing")
-            return False
-            
-        data = {
-            "account_id": self.account_id,
-            "platform": "twitter",
-            "task_type": "follow",
-            "target_criteria": {"keywords": ["productivity", "AI"]},
-            "run_frequency": "daily"
-        }
-        
-        response = self.run_test(
-            "Create Automation Task",
-            "POST",
-            "automation/tasks",
-            200,
-            data=data
-        )
-        
-        return response is not None
-
-    def test_get_automation_tasks(self):
-        """Test getting automation tasks"""
-        response = self.run_test(
-            "Get Automation Tasks",
-            "GET",
-            "automation/tasks",
-            200
-        )
-        return response is not None
-
-    def test_analytics_overview(self):
-        """Test analytics overview endpoint"""
-        response = self.run_test(
-            "Analytics Overview",
-            "GET",
-            "analytics/overview",
-            200
-        )
-        return response is not None
-
-    def test_activity_logs(self):
-        """Test activity logs endpoint"""
-        response = self.run_test(
-            "Activity Logs",
-            "GET",
-            "activity?limit=10",
-            200
-        )
-        return response is not None
-
-    def test_blacklist_operations(self):
-        """Test blacklist CRUD operations"""
-        # Create blacklist item
-        data = {
-            "platform": "twitter",
-            "username": "spammer123",
-            "reason": "Spam account"
-        }
-        
-        create_response = self.run_test(
-            "Create Blacklist Item",
-            "POST",
-            "blacklist",
-            200,
-            data=data
-        )
-        
-        # Get blacklist
-        get_response = self.run_test(
-            "Get Blacklist",
-            "GET",
-            "blacklist",
-            200
-        )
-        
-        return create_response is not None and get_response is not None
-
-    def test_whitelist_operations(self):
-        """Test whitelist CRUD operations"""
-        # Create whitelist item
-        data = {
-            "platform": "twitter", 
-            "username": "trusted_user",
-            "reason": "Verified partner"
-        }
-        
-        create_response = self.run_test(
-            "Create Whitelist Item",
-            "POST",
-            "whitelist",
-            200,
-            data=data
-        )
-        
-        # Get whitelist
-        get_response = self.run_test(
-            "Get Whitelist",
-            "GET",
-            "whitelist",
-            200
-        )
-        
-        return create_response is not None and get_response is not None
 
     def run_all_tests(self):
         """Run all AI Image Generator API tests"""

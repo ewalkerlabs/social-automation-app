@@ -12,7 +12,9 @@ import os
 import logging
 from pathlib import Path
 import uuid
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+import base64
+from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
+from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
 
 
 ROOT_DIR = Path(__file__).parent

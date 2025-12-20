@@ -34,7 +34,7 @@ class AIImageGeneratorTester:
         if details:
             print(f"    Details: {details}")
 
-    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None, timeout=30):
         """Run a single API test"""
         url = f"{self.api_url}/{endpoint}"
         test_headers = {'Content-Type': 'application/json'}
@@ -45,15 +45,18 @@ class AIImageGeneratorTester:
         if headers:
             test_headers.update(headers)
 
+        print(f"\n🔍 Testing {name}...")
+        print(f"   URL: {url}")
+
         try:
             if method == 'GET':
-                response = requests.get(url, headers=test_headers, timeout=30)
+                response = requests.get(url, headers=test_headers, timeout=timeout)
             elif method == 'POST':
-                response = requests.post(url, json=data, headers=test_headers, timeout=30)
+                response = requests.post(url, json=data, headers=test_headers, timeout=timeout)
             elif method == 'PATCH':
-                response = requests.patch(url, json=data, headers=test_headers, timeout=30)
+                response = requests.patch(url, json=data, headers=test_headers, timeout=timeout)
             elif method == 'DELETE':
-                response = requests.delete(url, headers=test_headers, timeout=30)
+                response = requests.delete(url, headers=test_headers, timeout=timeout)
 
             success = response.status_code == expected_status
             details = f"Status: {response.status_code}, Expected: {expected_status}"
@@ -64,6 +67,17 @@ class AIImageGeneratorTester:
                     details += f", Response: {error_detail}"
                 except:
                     details += f", Response: {response.text[:200]}"
+            else:
+                try:
+                    response_data = response.json()
+                    if isinstance(response_data, dict):
+                        # Don't print large base64 data
+                        filtered_keys = [k for k in response_data.keys() if k != 'image_base64']
+                        print(f"   Response keys: {filtered_keys}")
+                        if 'image_base64' in response_data:
+                            print(f"   Image data: {len(response_data['image_base64'])} chars")
+                except:
+                    pass
             
             self.log_test(name, success, details)
             
@@ -74,6 +88,9 @@ class AIImageGeneratorTester:
                     return {}
             return None
 
+        except requests.exceptions.Timeout:
+            self.log_test(name, False, f"Request timeout after {timeout}s")
+            return None
         except Exception as e:
             self.log_test(name, False, f"Exception: {str(e)}")
             return None

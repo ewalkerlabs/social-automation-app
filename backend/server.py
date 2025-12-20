@@ -184,6 +184,33 @@ class WhitelistCreate(BaseModel):
     reason: Optional[str] = None
 
 
+# ===== AI IMAGE GENERATION MODELS =====
+
+class ImageGenerateRequest(BaseModel):
+    prompt: str
+    aspect_ratio: str = "1:1"  # 1:1, 9:16, 16:9
+    ai_model: str = "openai"  # openai, gemini
+
+
+class ImageEditRequest(BaseModel):
+    prompt: str
+    reference_image: str  # Base64 encoded image
+    aspect_ratio: str = "1:1"
+    ai_model: str = "gemini"  # gemini supports image editing better
+
+
+class MediaLibraryItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    image_base64: str
+    prompt: str
+    ai_model: str
+    aspect_ratio: str
+    is_edited: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 # ===== AUTH UTILITIES =====
 
 def verify_password(plain_password, hashed_password):

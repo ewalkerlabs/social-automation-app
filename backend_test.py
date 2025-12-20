@@ -485,7 +485,7 @@ class AIImageGeneratorTester:
         return success_rate >= 80  # 80% pass rate required
 
 def main():
-    tester = AutoMediaHubAPITester()
+    tester = AIImageGeneratorTester()
     success = tester.run_all_tests()
     
     # Save detailed results
@@ -495,7 +495,8 @@ def main():
                 'total_tests': tester.tests_run,
                 'passed_tests': tester.tests_passed,
                 'success_rate': (tester.tests_passed / tester.tests_run * 100) if tester.tests_run > 0 else 0,
-                'timestamp': datetime.now().isoformat()
+                'timestamp': datetime.now().isoformat(),
+                'generated_media_ids': tester.generated_media_ids
             },
             'detailed_results': tester.test_results
         }, f, indent=2)

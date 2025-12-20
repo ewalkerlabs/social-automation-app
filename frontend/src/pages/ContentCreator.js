@@ -290,8 +290,9 @@ const ContentCreator = ({ onLogout, API }) => {
   ];
 
   const aiModelOptions = [
-    { value: 'openai', label: 'OpenAI GPT Image', description: 'High quality, artistic' },
-    { value: 'gemini', label: 'Gemini Nano Banana', description: 'Fast, versatile' },
+    { value: 'openai', label: 'OpenAI GPT Image', description: 'High quality, artistic (SFW)', badge: null },
+    { value: 'gemini', label: 'Gemini Nano Banana', description: 'Fast, versatile (SFW)', badge: null },
+    { value: 'fal', label: 'fal.ai Flux', description: 'NSFW capable, uncensored', badge: '18+' },
   ];
 
   return (

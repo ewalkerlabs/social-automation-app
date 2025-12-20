@@ -643,20 +643,26 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
         
         if request.ai_model == "gemini":
             # Gemini supports image editing with reference
-            chat = LlmChat(
-                api_key=EMERGENT_LLM_KEY,
-                session_id=f"img-edit-{current_user['id']}-{uuid.uuid4()}",
-                system_message="You are an AI image editor. Modify images based on user instructions."
-            )
-            chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
-            
-            # Create message with reference image
-            msg = UserMessage(
-                text=f"Edit this image: {request.prompt}. Keep aspect ratio {request.aspect_ratio}.",
-                file_contents=[ImageContent(request.reference_image)]
-            )
-            
-            text, images = await chat.send_message_multimodal_response(msg)
+            try:
+                chat = LlmChat(
+                    api_key=EMERGENT_LLM_KEY,
+                    session_id=f"img-edit-{current_user['id']}-{uuid.uuid4()}",
+                    system_message="You are an AI image editor. Modify images based on user instructions."
+                )
+                chat.with_model("gemini", "gemini-2.5-flash-image-preview").with_params(modalities=["image", "text"])
+                
+                # Clean the reference image - remove data URL prefix if present
+                ref_image = request.reference_image
+                if ref_image.startswith('data:'):
+                    ref_image = ref_image.split(',')[1]
+                
+                # Create message with reference image
+                msg = UserMessage(
+                    text=f"Edit this image according to these instructions: {request.prompt}",
+                    file_contents=[ImageContent(ref_image)]
+                )
+                
+                text, images = await chat.send_message_multimodal_response(msg)
             
             if images and len(images) > 0:
                 image_base64 = images[0]['data']

@@ -755,7 +755,7 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
                 raise HTTPException(status_code=500, detail="No image was generated")
         
         elif request.ai_model == "fal":
-            # fal.ai image-to-image editing - NSFW capable
+            # fal.ai image-to-image editing - NSFW capable, photorealistic
             if not FAL_KEY:
                 raise HTTPException(status_code=500, detail="fal.ai API key not configured")
             
@@ -764,15 +764,18 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
             if ref_image.startswith('data:'):
                 ref_image = ref_image.split(',')[1]
             
-            # fal.ai supports image-to-image with Flux
+            # Enhance prompt for photorealistic results
+            enhanced_prompt = f"photorealistic, ultra realistic, professional photography, 8k, detailed skin texture, natural lighting, {request.prompt}"
+            
+            # fal.ai supports image-to-image with Flux Pro
             handler = await fal_client.submit_async(
-                "fal-ai/flux/dev/image-to-image",
+                "fal-ai/flux-pro/v1.1/redux",
                 arguments={
-                    "prompt": request.prompt,
+                    "prompt": enhanced_prompt,
                     "image_url": f"data:image/png;base64,{ref_image}",
-                    "strength": 0.75,  # How much to transform (0-1)
                     "num_images": 1,
-                    "enable_safety_checker": False  # Allow NSFW content
+                    "safety_tolerance": "6",  # Most permissive
+                    "output_format": "jpeg"
                 }
             )
             
@@ -782,8 +785,8 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
                 image_url = result["images"][0]["url"]
                 # Download image and convert to base64
                 import httpx
-                async with httpx.AsyncClient() as client:
-                    img_response = await client.get(image_url)
+                async with httpx.AsyncClient() as http_client:
+                    img_response = await http_client.get(image_url)
                     if img_response.status_code == 200:
                         image_base64 = base64.b64encode(img_response.content).decode('utf-8')
                     else:

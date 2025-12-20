@@ -1,9 +1,11 @@
 import requests
 import sys
 import json
+import time
+import base64
 from datetime import datetime
 
-class AutoMediaHubAPITester:
+class AIImageGeneratorTester:
     def __init__(self, base_url="https://media-maestro-47.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
@@ -11,8 +13,7 @@ class AutoMediaHubAPITester:
         self.tests_run = 0
         self.tests_passed = 0
         self.test_results = []
-        self.user_id = None
-        self.account_id = None
+        self.generated_media_ids = []
 
     def log_test(self, name, success, details=""):
         """Log test result"""

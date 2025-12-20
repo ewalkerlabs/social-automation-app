@@ -114,33 +114,132 @@ class AIImageGeneratorTester:
         return False
 
     def test_auth_login(self):
-        """Test user login with existing credentials"""
-        # First register a user
-        test_email = f"login_test_{datetime.now().strftime('%H%M%S')}@example.com"
-        register_data = {"email": test_email, "password": "TestPass123!"}
-        
-        register_response = self.run_test(
-            "Register for Login Test",
-            "POST", 
-            "auth/register",
-            200,
-            data=register_data
-        )
-        
-        if not register_response:
-            return False
-            
-        # Now test login
-        login_data = {"email": test_email, "password": "TestPass123!"}
+        """Test user login with demo credentials"""
+        login_data = {"email": "demo@example.com", "password": "password123"}
         login_response = self.run_test(
-            "User Login",
+            "User Login (Demo Account)",
             "POST",
             "auth/login", 
             200,
             data=login_data
         )
         
-        return login_response is not None
+        if login_response and 'access_token' in login_response:
+            self.token = login_response['access_token']
+            print(f"   Token obtained: {self.token[:20]}...")
+            return True
+        return False
+
+    def test_generate_image_openai(self):
+        """Test OpenAI image generation"""
+        data = {
+            "prompt": "A beautiful sunset over mountains with vibrant colors",
+            "aspect_ratio": "16:9",
+            "ai_model": "openai"
+        }
+        
+        response = self.run_test(
+            "Generate Image - OpenAI GPT Image 1",
+            "POST",
+            "ai/generate-image",
+            200,
+            data=data,
+            timeout=120  # 2 minutes for image generation
+        )
+        
+        if response and 'media_id' in response:
+            self.generated_media_ids.append(response['media_id'])
+            print(f"   Generated media ID: {response['media_id']}")
+            return response['media_id']
+        return None
+
+    def test_generate_image_gemini(self):
+        """Test Gemini image generation"""
+        data = {
+            "prompt": "A futuristic robot in a cyberpunk city with neon lights",
+            "aspect_ratio": "1:1",
+            "ai_model": "gemini"
+        }
+        
+        response = self.run_test(
+            "Generate Image - Gemini Nano Banana",
+            "POST",
+            "ai/generate-image", 
+            200,
+            data=data,
+            timeout=120  # 2 minutes for image generation
+        )
+        
+        if response and 'media_id' in response:
+            self.generated_media_ids.append(response['media_id'])
+            print(f"   Generated media ID: {response['media_id']}")
+            return response['media_id']
+        return None
+
+    def test_get_media_library(self):
+        """Test getting media library list"""
+        response = self.run_test(
+            "Get Media Library List",
+            "GET",
+            "media-library?limit=10",
+            200
+        )
+        
+        if response:
+            print(f"   Found {len(response)} media items")
+            return response
+        return []
+
+    def test_get_media_item(self, media_id):
+        """Test getting specific media item with full base64"""
+        response = self.run_test(
+            f"Get Media Item - {media_id}",
+            "GET",
+            f"media-library/{media_id}",
+            200
+        )
+        
+        if response and 'image_base64' in response:
+            print(f"   Retrieved media item with base64 data")
+            return True
+        return False
+
+    def test_delete_media_item(self, media_id):
+        """Test deleting media item"""
+        response = self.run_test(
+            f"Delete Media Item - {media_id}",
+            "DELETE",
+            f"media-library/{media_id}",
+            200
+        )
+        return response is not None
+
+    def test_image_editor_gemini(self):
+        """Test image editing with Gemini (requires reference image)"""
+        # Create a simple base64 test image (1x1 pixel PNG)
+        test_image_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChAI9jU77zgAAAABJRU5ErkJggg=="
+        
+        data = {
+            "prompt": "Add a blue sky background to this image",
+            "reference_image": test_image_b64,
+            "aspect_ratio": "1:1", 
+            "ai_model": "gemini"
+        }
+        
+        response = self.run_test(
+            "Edit Image - Gemini",
+            "POST",
+            "ai/edit-image",
+            200,
+            data=data,
+            timeout=120
+        )
+        
+        if response and 'media_id' in response:
+            self.generated_media_ids.append(response['media_id'])
+            print(f"   Edited image media ID: {response['media_id']}")
+            return response['media_id']
+        return None
 
     def test_create_social_account(self):
         """Test creating a social media account"""

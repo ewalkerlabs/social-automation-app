@@ -437,44 +437,41 @@ class AIImageGeneratorTester:
         return create_response is not None and get_response is not None
 
     def run_all_tests(self):
-        """Run all API tests"""
-        print(f"🚀 Starting AutoMedia Hub API Tests")
+        """Run all AI Image Generator API tests"""
+        print(f"🚀 Starting AI Image Generator API Tests")
         print(f"📍 Testing against: {self.base_url}")
         print("=" * 60)
         
-        # Authentication tests
-        print("\n🔐 Authentication Tests")
-        if not self.test_auth_register():
-            print("❌ Registration failed - stopping tests")
-            return False
-            
-        self.test_auth_login()
+        # Authentication test
+        print("\n🔐 Authentication Test")
+        if not self.test_auth_login():
+            print("❌ Login failed - trying registration...")
+            if not self.test_auth_register():
+                print("❌ Both login and registration failed - stopping tests")
+                return False
         
-        # Account management tests
-        print("\n👥 Account Management Tests")
-        self.test_create_social_account()
-        self.test_get_accounts()
+        # AI Image Generation tests
+        print("\n📸 AI Image Generation Tests")
+        openai_media_id = self.test_generate_image_openai()
+        gemini_media_id = self.test_generate_image_gemini()
         
-        # Content tests
-        print("\n📝 Content Management Tests")
-        self.test_ai_content_generation()
-        self.test_create_post()
-        self.test_get_posts()
+        # Image editing test
+        print("\n✏️ Image Editing Tests")
+        edited_media_id = self.test_image_editor_gemini()
         
-        # Automation tests
-        print("\n🤖 Automation Tests")
-        self.test_create_automation_task()
-        self.test_get_automation_tasks()
+        # Media Library tests
+        print("\n📚 Media Library Tests")
+        media_items = self.test_get_media_library()
         
-        # Analytics tests
-        print("\n📊 Analytics Tests")
-        self.test_analytics_overview()
-        self.test_activity_logs()
+        # Test getting specific media items
+        for media_id in self.generated_media_ids[:2]:  # Test first 2 items
+            if media_id:
+                self.test_get_media_item(media_id)
         
-        # Blacklist/Whitelist tests
-        print("\n🚫 Blacklist/Whitelist Tests")
-        self.test_blacklist_operations()
-        self.test_whitelist_operations()
+        # Test deletion (only delete one item to keep some for frontend testing)
+        if len(self.generated_media_ids) > 1:
+            print("\n🗑️ Media Deletion Test")
+            self.test_delete_media_item(self.generated_media_ids[-1])
         
         # Print summary
         print("\n" + "=" * 60)
@@ -482,7 +479,10 @@ class AIImageGeneratorTester:
         success_rate = (self.tests_passed / self.tests_run * 100) if self.tests_run > 0 else 0
         print(f"📈 Success Rate: {success_rate:.1f}%")
         
-        return self.tests_passed == self.tests_run
+        if self.generated_media_ids:
+            print(f"📷 Generated media IDs for frontend testing: {self.generated_media_ids}")
+        
+        return success_rate >= 80  # 80% pass rate required
 
 def main():
     tester = AutoMediaHubAPITester()

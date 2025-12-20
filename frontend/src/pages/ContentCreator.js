@@ -465,21 +465,26 @@ const ContentCreator = ({ onLogout, API }) => {
                   {/* AI Model Selection */}
                   <div>
                     <Label className="text-foreground mb-3 block">AI Model</Label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-3 gap-3">
                       {aiModelOptions.map((model) => (
                         <button
                           key={model.value}
                           onClick={() => setSelectedAIModel(model.value)}
-                          className={`p-4 rounded-lg border text-left transition-all ${
+                          className={`p-4 rounded-lg border text-left transition-all relative ${
                             selectedAIModel === model.value
-                              ? 'border-purple-500 bg-purple-500/20'
+                              ? model.badge ? 'border-pink-500 bg-pink-500/20' : 'border-purple-500 bg-purple-500/20'
                               : 'border-border hover:border-purple-500/50'
                           }`}
                         >
+                          {model.badge && (
+                            <span className="absolute -top-2 -right-2 bg-pink-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                              {model.badge}
+                            </span>
+                          )}
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-foreground">{model.label}</span>
+                            <span className="font-medium text-foreground text-sm">{model.label}</span>
                             {selectedAIModel === model.value && (
-                              <Check size={16} className="text-purple-400" />
+                              <Check size={16} className={model.badge ? "text-pink-400" : "text-purple-400"} />
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground mt-1">{model.description}</p>

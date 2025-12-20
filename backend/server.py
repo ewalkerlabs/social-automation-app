@@ -194,14 +194,14 @@ class WhitelistCreate(BaseModel):
 class ImageGenerateRequest(BaseModel):
     prompt: str
     aspect_ratio: str = "1:1"  # 1:1, 9:16, 16:9
-    ai_model: str = "openai"  # openai, gemini
+    ai_model: str = "openai"  # openai, gemini, fal
 
 
 class ImageEditRequest(BaseModel):
     prompt: str
     reference_image: str  # Base64 encoded image
     aspect_ratio: str = "1:1"
-    ai_model: str = "gemini"  # gemini supports image editing better
+    ai_model: str = "gemini"  # gemini supports image editing better, fal also supported
 
 
 class MediaLibraryItem(BaseModel):

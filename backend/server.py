@@ -764,18 +764,19 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
             if ref_image.startswith('data:'):
                 ref_image = ref_image.split(',')[1]
             
-            # Enhance prompt for photorealistic results
-            enhanced_prompt = f"photorealistic, ultra realistic, professional photography, 8k, detailed skin texture, natural lighting, {request.prompt}"
-            
-            # fal.ai supports image-to-image with Flux Pro
+            # Use fal.ai Realistic Vision image-to-image
             handler = await fal_client.submit_async(
-                "fal-ai/flux-pro/v1.1/redux",
+                "fal-ai/realistic-vision/image-to-image",
                 arguments={
-                    "prompt": enhanced_prompt,
+                    "prompt": request.prompt,
+                    "negative_prompt": "cartoon, anime, illustration, drawing, blurry, deformed, ugly, bad anatomy, cropped, cut off, partial body",
                     "image_url": f"data:image/png;base64,{ref_image}",
+                    "strength": 0.7,  # How much to transform
+                    "num_inference_steps": 35,
+                    "guidance_scale": 8.5,
                     "num_images": 1,
-                    "safety_tolerance": "6",  # Most permissive
-                    "output_format": "jpeg"
+                    "enable_safety_checker": False,
+                    "format": "jpeg"
                 }
             )
             

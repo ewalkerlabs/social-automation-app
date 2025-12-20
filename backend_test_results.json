@@ -1,106 +1,62 @@
 {
   "summary": {
-    "total_tests": 16,
-    "passed_tests": 16,
-    "success_rate": 100.0,
-    "timestamp": "2025-12-14T20:16:21.940771"
+    "total_tests": 8,
+    "passed_tests": 7,
+    "success_rate": 87.5,
+    "timestamp": "2025-12-20T00:43:20.607675",
+    "generated_media_ids": [
+      "9cfa2440-39ca-4a0b-bbb4-47281d8041a3",
+      "8a084b73-7290-4da8-82ec-b19d67386575"
+    ]
   },
   "detailed_results": [
     {
-      "test_name": "User Registration",
+      "test_name": "User Login (Demo Account)",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:17.301681"
+      "timestamp": "2025-12-20T00:42:54.831954"
     },
     {
-      "test_name": "Register for Login Test",
+      "test_name": "Generate Image - OpenAI GPT Image 1",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:17.560508"
+      "timestamp": "2025-12-20T00:43:08.863774"
     },
     {
-      "test_name": "User Login",
+      "test_name": "Generate Image - Gemini Nano Banana",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:17.818380"
+      "timestamp": "2025-12-20T00:43:16.282999"
     },
     {
-      "test_name": "Create Social Account",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:17.865629"
+      "test_name": "Edit Image - Gemini",
+      "success": false,
+      "details": "Status: 520, Expected: 200, Response: {'detail': 'Image editing failed: Failed to generate multimodal completion: litellm.BadRequestError: OpenAIException - litellm.BadRequestError: GeminiException BadRequestError - {\\n  \"error\": {\\n    \"code\": 400,\\n    \"message\": \"Unable to process input image. Please retry or report in https://developers.generativeai.google/guide/troubleshooting\",\\n    \"status\": \"INVALID_ARGUMENT\"\\n  }\\n}\\n. Received Model Group=gemini/gemini-2.5-flash-image-preview\\nAvailable Model Group Fallbacks=None'}",
+      "timestamp": "2025-12-20T00:43:20.318266"
     },
     {
-      "test_name": "Get Social Accounts",
+      "test_name": "Get Media Library List",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:17.907453"
+      "timestamp": "2025-12-20T00:43:20.412090"
     },
     {
-      "test_name": "AI Content Generation",
+      "test_name": "Get Media Item - 9cfa2440-39ca-4a0b-bbb4-47281d8041a3",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.490707"
+      "timestamp": "2025-12-20T00:43:20.484095"
     },
     {
-      "test_name": "Create Post",
+      "test_name": "Get Media Item - 8a084b73-7290-4da8-82ec-b19d67386575",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.538410"
+      "timestamp": "2025-12-20T00:43:20.555883"
     },
     {
-      "test_name": "Get Posts",
+      "test_name": "Delete Media Item - 8a084b73-7290-4da8-82ec-b19d67386575",
       "success": true,
       "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.594626"
-    },
-    {
-      "test_name": "Create Automation Task",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.653541"
-    },
-    {
-      "test_name": "Get Automation Tasks",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.689847"
-    },
-    {
-      "test_name": "Analytics Overview",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.732258"
-    },
-    {
-      "test_name": "Activity Logs",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.770982"
-    },
-    {
-      "test_name": "Create Blacklist Item",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.817614"
-    },
-    {
-      "test_name": "Get Blacklist",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.852914"
-    },
-    {
-      "test_name": "Create Whitelist Item",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.899647"
-    },
-    {
-      "test_name": "Get Whitelist",
-      "success": true,
-      "details": "Status: 200, Expected: 200",
-      "timestamp": "2025-12-14T20:16:21.939845"
+      "timestamp": "2025-12-20T00:43:20.606900"
     }
   ]
 }

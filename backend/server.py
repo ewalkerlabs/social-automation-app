@@ -15,6 +15,7 @@ import uuid
 import base64
 from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent
 from emergentintegrations.llm.openai.image_generation import OpenAIImageGeneration
+import fal_client
 
 
 ROOT_DIR = Path(__file__).parent
@@ -40,6 +41,10 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 43200  # 30 days
 
 # LLM Configuration
 EMERGENT_LLM_KEY = os.environ['EMERGENT_LLM_KEY']
+
+# fal.ai Configuration
+FAL_KEY = os.environ.get('FAL_KEY', '')
+os.environ["FAL_KEY"] = FAL_KEY  # Set for fal_client
 
 
 # ===== MODELS =====

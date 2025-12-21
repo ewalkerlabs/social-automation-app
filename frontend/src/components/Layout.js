@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, Zap, Users, BarChart3, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, FileText, Zap, Users, BarChart3, Settings, LogOut, Rocket } from 'lucide-react';
 import { Button } from './ui/button';
 
 const Layout = ({ children, onLogout }) => {
@@ -8,6 +8,7 @@ const Layout = ({ children, onLogout }) => {
 
   const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/autopilot', icon: Rocket, label: 'Autopilot', highlight: true },
     { path: '/content', icon: FileText, label: 'Content' },
     { path: '/automation', icon: Zap, label: 'Automation' },
     { path: '/accounts', icon: Users, label: 'Accounts' },
@@ -31,12 +32,19 @@ const Layout = ({ children, onLogout }) => {
                 <div
                   className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200 ${
                     isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                      ? item.highlight 
+                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
+                        : 'bg-primary text-primary-foreground'
+                      : item.highlight
+                        ? 'text-purple-400 hover:bg-purple-500/20 hover:text-purple-300'
+                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                   }`}
                 >
                   <Icon size={20} strokeWidth={1.5} />
                   <span className="font-manrope font-medium">{item.label}</span>
+                  {item.highlight && !isActive && (
+                    <span className="ml-auto text-xs bg-purple-500/30 text-purple-300 px-2 py-0.5 rounded-full">NEW</span>
+                  )}
                 </div>
               </Link>
             );

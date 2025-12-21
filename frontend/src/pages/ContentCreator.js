@@ -347,7 +347,15 @@ const ContentCreator = ({ onLogout, API }) => {
                           {mediaLibrary.map((item) => (
                             <div key={item.id} className="relative group">
                               <div className="aspect-square bg-secondary rounded-lg flex items-center justify-center overflow-hidden">
-                                <ImageIcon size={24} className="text-muted-foreground" />
+                                {item.image_base64 ? (
+                                  <img 
+                                    src={`data:image/png;base64,${item.image_base64}`}
+                                    alt={item.prompt || 'Library image'}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <ImageIcon size={24} className="text-muted-foreground" />
+                                )}
                               </div>
                               <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-1">
                                 <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => loadMediaFromLibrary(item.id)}>

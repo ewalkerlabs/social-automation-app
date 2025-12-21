@@ -300,19 +300,35 @@ const Autopilot = ({ onLogout, API }) => {
   };
 
   const selectFromLibrary = async (mediaItem) => {
-    const fullItem = await loadMediaImage(mediaItem.id);
-    if (fullItem) {
+    // If we already have the base64 from the listing, use it directly
+    if (mediaItem.image_base64) {
       setPersona(prev => ({
         ...prev,
         basePhotos: [...prev.basePhotos, {
           id: mediaItem.id,
-          data: `data:image/png;base64,${fullItem.image_base64}`,
-          name: fullItem.prompt?.slice(0, 30) || 'Library image',
+          data: `data:image/png;base64,${mediaItem.image_base64}`,
+          name: mediaItem.prompt?.slice(0, 30) || 'Library image',
           source: 'library'
         }]
       }));
       setShowMediaPicker(false);
       toast.success('Image added from library');
+    } else {
+      // Fallback to loading full image
+      const fullItem = await loadMediaImage(mediaItem.id);
+      if (fullItem) {
+        setPersona(prev => ({
+          ...prev,
+          basePhotos: [...prev.basePhotos, {
+            id: mediaItem.id,
+            data: `data:image/png;base64,${fullItem.image_base64}`,
+            name: fullItem.prompt?.slice(0, 30) || 'Library image',
+            source: 'library'
+          }]
+        }));
+        setShowMediaPicker(false);
+        toast.success('Image added from library');
+      }
     }
   };
 

@@ -8,9 +8,9 @@ const Layout = ({ children, onLogout }) => {
 
   const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
-    { path: '/autopilot', icon: Rocket, label: 'Autopilot', highlight: true },
     { path: '/content', icon: FileText, label: 'Content' },
     { path: '/automation', icon: Zap, label: 'Automation' },
+    { path: '/autopilot', icon: Rocket, label: 'Autopilot', highlight: true, indent: true },
     { path: '/accounts', icon: Users, label: 'Accounts' },
     { path: '/analytics', icon: BarChart3, label: 'Analytics' },
     { path: '/settings', icon: Settings, label: 'Settings' },

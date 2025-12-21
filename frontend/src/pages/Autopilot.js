@@ -10,47 +10,48 @@ import { Label } from '../components/ui/label';
 import { 
   Rocket, ChevronRight, ChevronLeft, Check, Upload, User, MessageSquare,
   Sparkles, Target, Palette, Camera, Mic, Heart, Flame, Briefcase,
-  Dumbbell, Shirt, Plane, Gamepad2, GraduationCap, Star, Zap
+  Dumbbell, Shirt, Plane, Gamepad2, GraduationCap, Star, Zap, Plus,
+  Library, Trash2, Play, Pause, Settings, Image, Bot, Edit2
 } from 'lucide-react';
 
 const Autopilot = ({ onLogout, API }) => {
+  const [view, setView] = useState('list'); // 'list', 'create', 'edit'
   const [currentStep, setCurrentStep] = useState(0);
-  const [hasExistingPersona, setHasExistingPersona] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef(null);
   
-  // Persona data
+  // All personas for the user
+  const [personas, setPersonas] = useState([]);
+  const [selectedPersonaId, setSelectedPersonaId] = useState(null);
+  
+  // Media library
+  const [mediaLibrary, setMediaLibrary] = useState([]);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const [loadingMedia, setLoadingMedia] = useState(false);
+  
+  // Available automations
+  const [automations, setAutomations] = useState([]);
+  const [loadingAutomations, setLoadingAutomations] = useState(false);
+  
+  // Current persona being created/edited
   const [persona, setPersona] = useState({
-    // Step 1: Influencer Type
     influencerType: '',
     customType: '',
-    
-    // Step 2: Content Style
     contentStyles: [],
-    
-    // Step 3: Goals
     primaryGoal: '',
     secondaryGoals: [],
-    
-    // Step 4: Voice & Tone
     voiceTone: '',
     personalityTraits: [],
-    
-    // Step 5: DM Style
     dmStyle: '',
     dmGreeting: '',
     dmSignature: '',
-    
-    // Step 6: Base Photos
     basePhotos: [],
-    
-    // Step 7: Bio & Details
     displayName: '',
     tagline: '',
     bio: '',
-    
-    // Status
+    selectedAutomations: [],
+    isActive: true,
     isComplete: false
   });
 
@@ -60,7 +61,8 @@ const Autopilot = ({ onLogout, API }) => {
     { title: 'Goals', icon: Target, description: 'What do you want to achieve?' },
     { title: 'Voice & Tone', icon: Mic, description: 'How do you communicate?' },
     { title: 'DM Personality', icon: MessageSquare, description: 'How should AI respond to DMs?' },
-    { title: 'Your Photos', icon: Camera, description: 'Upload reference photos' },
+    { title: 'Your Photos', icon: Camera, description: 'Select or upload reference photos' },
+    { title: 'Automations', icon: Bot, description: 'Choose which automations to control' },
     { title: 'Profile Details', icon: Star, description: 'Final touches on your persona' },
   ];
 
@@ -117,27 +119,68 @@ const Autopilot = ({ onLogout, API }) => {
   ];
 
   useEffect(() => {
-    fetchPersona();
+    fetchPersonas();
+    fetchAutomations();
   }, []);
 
-  const fetchPersona = async () => {
+  const fetchPersonas = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/autopilot/persona`, {
+      const response = await axios.get(`${API}/autopilot/personas`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (response.data && response.data.id) {
-        setPersona(response.data);
-        setHasExistingPersona(true);
-        if (response.data.isComplete) {
-          setCurrentStep(7); // Show completed view
-        }
+      setPersonas(response.data || []);
+      if (response.data.length === 0) {
+        setView('create');
       }
     } catch (error) {
-      // No existing persona, start fresh
-      console.log('No existing persona found');
+      console.log('No personas found');
+      setView('create');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAutomations = async () => {
+    setLoadingAutomations(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/automations`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setAutomations(response.data || []);
+    } catch (error) {
+      console.log('No automations found');
+    } finally {
+      setLoadingAutomations(false);
+    }
+  };
+
+  const fetchMediaLibrary = async () => {
+    setLoadingMedia(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/media-library?limit=50`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setMediaLibrary(response.data || []);
+    } catch (error) {
+      toast.error('Failed to load media library');
+    } finally {
+      setLoadingMedia(false);
+    }
+  };
+
+  const loadMediaImage = async (mediaId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${API}/media-library/${mediaId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return response.data;
+    } catch (error) {
+      toast.error('Failed to load image');
+      return null;
     }
   };
 
@@ -147,14 +190,23 @@ const Autopilot = ({ onLogout, API }) => {
       const token = localStorage.getItem('token');
       const dataToSave = { ...persona, isComplete: completed };
       
-      await axios.post(`${API}/autopilot/persona`, dataToSave, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      if (selectedPersonaId) {
+        // Update existing
+        await axios.put(`${API}/autopilot/personas/${selectedPersonaId}`, dataToSave, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+      } else {
+        // Create new
+        const response = await axios.post(`${API}/autopilot/personas`, dataToSave, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setSelectedPersonaId(response.data.id);
+      }
       
-      setPersona(dataToSave);
       if (completed) {
-        toast.success('Persona created successfully! 🚀');
-        setHasExistingPersona(true);
+        toast.success('Autopilot persona created! 🚀');
+        await fetchPersonas();
+        setView('list');
       } else {
         toast.success('Progress saved');
       }
@@ -163,6 +215,67 @@ const Autopilot = ({ onLogout, API }) => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const deletePersona = async (personaId) => {
+    if (!window.confirm('Are you sure you want to delete this autopilot persona?')) return;
+    
+    try {
+      const token = localStorage.getItem('token');
+      await axios.delete(`${API}/autopilot/personas/${personaId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      toast.success('Persona deleted');
+      await fetchPersonas();
+    } catch (error) {
+      toast.error('Failed to delete persona');
+    }
+  };
+
+  const togglePersonaActive = async (personaId, isActive) => {
+    try {
+      const token = localStorage.getItem('token');
+      await axios.patch(`${API}/autopilot/personas/${personaId}/toggle`, 
+        { isActive: !isActive },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      toast.success(isActive ? 'Autopilot paused' : 'Autopilot activated');
+      await fetchPersonas();
+    } catch (error) {
+      toast.error('Failed to update persona');
+    }
+  };
+
+  const startNewPersona = () => {
+    setPersona({
+      influencerType: '',
+      customType: '',
+      contentStyles: [],
+      primaryGoal: '',
+      secondaryGoals: [],
+      voiceTone: '',
+      personalityTraits: [],
+      dmStyle: '',
+      dmGreeting: '',
+      dmSignature: '',
+      basePhotos: [],
+      displayName: '',
+      tagline: '',
+      bio: '',
+      selectedAutomations: [],
+      isActive: true,
+      isComplete: false
+    });
+    setSelectedPersonaId(null);
+    setCurrentStep(0);
+    setView('create');
+  };
+
+  const editPersona = (existingPersona) => {
+    setPersona(existingPersona);
+    setSelectedPersonaId(existingPersona.id);
+    setCurrentStep(0);
+    setView('edit');
   };
 
   const handlePhotoUpload = (e) => {
@@ -176,7 +289,8 @@ const Autopilot = ({ onLogout, API }) => {
             basePhotos: [...prev.basePhotos, {
               id: Date.now() + Math.random(),
               data: reader.result,
-              name: file.name
+              name: file.name,
+              source: 'upload'
             }]
           }));
         };
@@ -185,10 +299,36 @@ const Autopilot = ({ onLogout, API }) => {
     });
   };
 
+  const selectFromLibrary = async (mediaItem) => {
+    const fullItem = await loadMediaImage(mediaItem.id);
+    if (fullItem) {
+      setPersona(prev => ({
+        ...prev,
+        basePhotos: [...prev.basePhotos, {
+          id: mediaItem.id,
+          data: `data:image/png;base64,${fullItem.image_base64}`,
+          name: fullItem.prompt?.slice(0, 30) || 'Library image',
+          source: 'library'
+        }]
+      }));
+      setShowMediaPicker(false);
+      toast.success('Image added from library');
+    }
+  };
+
   const removePhoto = (photoId) => {
     setPersona(prev => ({
       ...prev,
       basePhotos: prev.basePhotos.filter(p => p.id !== photoId)
+    }));
+  };
+
+  const toggleAutomation = (automationId) => {
+    setPersona(prev => ({
+      ...prev,
+      selectedAutomations: prev.selectedAutomations.includes(automationId)
+        ? prev.selectedAutomations.filter(id => id !== automationId)
+        : [...prev.selectedAutomations, automationId]
     }));
   };
 
@@ -207,29 +347,6 @@ const Autopilot = ({ onLogout, API }) => {
 
   const completeSetup = () => {
     savePersona(true);
-    setCurrentStep(7);
-  };
-
-  const resetPersona = () => {
-    setPersona({
-      influencerType: '',
-      customType: '',
-      contentStyles: [],
-      primaryGoal: '',
-      secondaryGoals: [],
-      voiceTone: '',
-      personalityTraits: [],
-      dmStyle: '',
-      dmGreeting: '',
-      dmSignature: '',
-      basePhotos: [],
-      displayName: '',
-      tagline: '',
-      bio: '',
-      isComplete: false
-    });
-    setCurrentStep(0);
-    setHasExistingPersona(false);
   };
 
   const toggleArrayItem = (array, item, setter, field) => {
@@ -249,113 +366,118 @@ const Autopilot = ({ onLogout, API }) => {
     );
   }
 
-  // Completed persona view
-  if (persona.isComplete && currentStep === 7) {
+  // List View - Show all personas
+  if (view === 'list' && personas.length > 0) {
     return (
       <Layout onLogout={onLogout}>
         <div className="flex-1 overflow-auto">
           <div className="glass-header sticky top-0 z-10 px-8 py-6">
-            <div className="flex items-center gap-3">
-              <Rocket className="text-purple-500" size={28} />
-              <div>
-                <h2 className="text-3xl font-outfit font-bold text-foreground">Autopilot</h2>
-                <p className="text-muted-foreground mt-1 font-manrope">Your AI persona is ready to go!</p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Rocket className="text-purple-500" size={28} />
+                <div>
+                  <h2 className="text-3xl font-outfit font-bold text-foreground">Autopilot</h2>
+                  <p className="text-muted-foreground mt-1 font-manrope">Manage your AI personas</p>
+                </div>
               </div>
+              <Button 
+                onClick={startNewPersona}
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+              >
+                <Plus size={18} className="mr-2" />
+                Create New Autopilot
+              </Button>
             </div>
           </div>
 
           <div className="p-8">
-            <Card className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 border-purple-500/30 mb-6">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center">
-                    {persona.basePhotos.length > 0 ? (
-                      <img src={persona.basePhotos[0].data} alt="Profile" className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <User size={32} className="text-white" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-2xl font-bold text-foreground">{persona.displayName || 'Your Persona'}</h3>
-                    <p className="text-purple-300">{persona.tagline || 'AI-powered content creator'}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium">
-                      ✓ Active
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <User size={20} className="text-purple-500" />
-                    Creator Type
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-foreground font-medium">
-                    {influencerTypes.find(t => t.id === persona.influencerType)?.label || persona.customType}
-                  </p>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    Styles: {persona.contentStyles.map(s => contentStyles.find(c => c.id === s)?.emoji).join(' ')}
-                  </p>
-                </CardContent>
-              </Card>
+              {personas.map((p) => (
+                <Card key={p.id} className={`bg-card border-2 transition-all ${p.isActive ? 'border-green-500/50' : 'border-border'}`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 flex items-center justify-center overflow-hidden">
+                          {p.basePhotos && p.basePhotos.length > 0 ? (
+                            <img src={p.basePhotos[0].data} alt="Profile" className="w-full h-full object-cover" />
+                          ) : (
+                            <User size={24} className="text-white" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-foreground">{p.displayName || 'Unnamed Persona'}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {influencerTypes.find(t => t.id === p.influencerType)?.label || 'Creator'}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        p.isActive ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                      }`}>
+                        {p.isActive ? '● Active' : '○ Paused'}
+                      </span>
+                    </div>
 
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Mic size={20} className="text-pink-500" />
-                    Voice & Tone
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-foreground font-medium">
-                    {voiceTones.find(v => v.id === persona.voiceTone)?.label}
-                  </p>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    {persona.personalityTraits.slice(0, 3).join(', ')}
-                  </p>
-                </CardContent>
-              </Card>
+                    {p.tagline && (
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">{p.tagline}</p>
+                    )}
 
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <MessageSquare size={20} className="text-blue-500" />
-                    DM Style
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-foreground font-medium">
-                    {dmStyles.find(d => d.id === persona.dmStyle)?.label}
-                  </p>
-                  <p className="text-muted-foreground text-sm mt-1">
-                    {persona.basePhotos.length} reference photos
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
+                    <div className="flex flex-wrap gap-1 mb-4">
+                      {p.contentStyles?.slice(0, 3).map(style => (
+                        <span key={style} className="text-lg">
+                          {contentStyles.find(s => s.id === style)?.emoji}
+                        </span>
+                      ))}
+                      {p.selectedAutomations?.length > 0 && (
+                        <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full ml-auto">
+                          {p.selectedAutomations.length} automation{p.selectedAutomations.length > 1 ? 's' : ''}
+                        </span>
+                      )}
+                    </div>
 
-            <div className="mt-8 flex gap-4">
-              <Button 
-                onClick={resetPersona}
-                variant="outline"
-                className="border-purple-500 text-purple-400 hover:bg-purple-500/20"
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => togglePersonaActive(p.id, p.isActive)}
+                      >
+                        {p.isActive ? <Pause size={14} className="mr-1" /> : <Play size={14} className="mr-1" />}
+                        {p.isActive ? 'Pause' : 'Activate'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => editPersona(p)}
+                      >
+                        <Edit2 size={14} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-400 hover:text-red-300"
+                        onClick={() => deletePersona(p.id)}
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+
+              {/* Add New Card */}
+              <Card 
+                className="bg-card border-2 border-dashed border-border hover:border-purple-500/50 cursor-pointer transition-all"
+                onClick={startNewPersona}
               >
-                Edit Persona
-              </Button>
-              <Button 
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                disabled
-              >
-                <Zap size={18} className="mr-2" />
-                Start Autopilot (Coming Soon)
-              </Button>
+                <CardContent className="p-6 flex flex-col items-center justify-center min-h-[200px]">
+                  <div className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
+                    <Plus size={32} className="text-purple-400" />
+                  </div>
+                  <p className="font-medium text-foreground">Create New Autopilot</p>
+                  <p className="text-sm text-muted-foreground mt-1">Set up another AI persona</p>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
@@ -363,7 +485,7 @@ const Autopilot = ({ onLogout, API }) => {
     );
   }
 
-  // Questionnaire steps
+  // Create/Edit View - Questionnaire
   const renderStep = () => {
     switch (currentStep) {
       case 0: // Influencer Type
@@ -564,53 +686,176 @@ const Autopilot = ({ onLogout, API }) => {
           </div>
         );
 
-      case 5: // Photos
+      case 5: // Photos - Now with Library option
         return (
           <div className="space-y-6">
             <p className="text-muted-foreground">
-              Upload photos of yourself. These help the AI understand your look and can be used for face-matching in generated content.
+              Upload photos or select from your Content Library. These help the AI understand your look.
             </p>
             
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-purple-500/50 transition-all"
-            >
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handlePhotoUpload}
-                accept="image/*"
-                multiple
-                className="hidden"
-              />
-              <Upload size={48} className="mx-auto text-muted-foreground mb-4" />
-              <p className="text-foreground font-medium">Click to upload photos</p>
-              <p className="text-muted-foreground text-sm mt-1">PNG, JPG up to 10MB each</p>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Upload Option */}
+              <div 
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-purple-500/50 transition-all"
+              >
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handlePhotoUpload}
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                />
+                <Upload size={32} className="mx-auto text-muted-foreground mb-3" />
+                <p className="text-foreground font-medium">Upload New Photos</p>
+                <p className="text-muted-foreground text-sm mt-1">PNG, JPG up to 10MB</p>
+              </div>
+
+              {/* Select from Library */}
+              <div 
+                onClick={() => {
+                  setShowMediaPicker(true);
+                  fetchMediaLibrary();
+                }}
+                className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-purple-500/50 transition-all"
+              >
+                <Library size={32} className="mx-auto text-muted-foreground mb-3" />
+                <p className="text-foreground font-medium">Select from Library</p>
+                <p className="text-muted-foreground text-sm mt-1">Use AI-generated images</p>
+              </div>
             </div>
 
-            {persona.basePhotos.length > 0 && (
-              <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-                {persona.basePhotos.map((photo) => (
-                  <div key={photo.id} className="relative group">
-                    <img
-                      src={photo.data}
-                      alt={photo.name}
-                      className="w-full aspect-square object-cover rounded-lg"
-                    />
-                    <button
-                      onClick={() => removePhoto(photo.id)}
-                      className="absolute top-1 right-1 w-6 h-6 bg-red-500 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-xs"
-                    >
-                      ×
-                    </button>
+            {/* Media Library Picker Modal */}
+            {showMediaPicker && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                <div className="bg-card rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-auto">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-foreground">Select from Library</h3>
+                    <Button variant="ghost" size="sm" onClick={() => setShowMediaPicker(false)}>×</Button>
                   </div>
-                ))}
+                  
+                  {loadingMedia ? (
+                    <div className="flex items-center justify-center py-12">
+                      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-500"></div>
+                    </div>
+                  ) : mediaLibrary.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Image size={48} className="mx-auto text-muted-foreground mb-4" />
+                      <p className="text-muted-foreground">No images in your library yet</p>
+                      <p className="text-sm text-muted-foreground mt-1">Generate images in the Content section first</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-3">
+                      {mediaLibrary.map((item) => (
+                        <button
+                          key={item.id}
+                          onClick={() => selectFromLibrary(item)}
+                          className="aspect-square bg-secondary rounded-lg flex items-center justify-center hover:ring-2 hover:ring-purple-500 transition-all overflow-hidden"
+                        >
+                          <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                            <Image size={24} className="text-muted-foreground" />
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Selected Photos */}
+            {persona.basePhotos.length > 0 && (
+              <div>
+                <Label className="text-foreground mb-3 block">Selected Photos ({persona.basePhotos.length})</Label>
+                <div className="grid grid-cols-4 md:grid-cols-6 gap-3">
+                  {persona.basePhotos.map((photo) => (
+                    <div key={photo.id} className="relative group">
+                      <img
+                        src={photo.data}
+                        alt={photo.name}
+                        className="w-full aspect-square object-cover rounded-lg"
+                      />
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                        <button
+                          onClick={() => removePhoto(photo.id)}
+                          className="w-8 h-8 bg-red-500 rounded-full text-white flex items-center justify-center"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                      <span className={`absolute bottom-1 right-1 text-xs px-1.5 py-0.5 rounded ${
+                        photo.source === 'library' ? 'bg-purple-500' : 'bg-blue-500'
+                      } text-white`}>
+                        {photo.source === 'library' ? 'LIB' : 'NEW'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         );
 
-      case 6: // Profile Details
+      case 6: // Automations Selection - NEW STEP
+        return (
+          <div className="space-y-6">
+            <p className="text-muted-foreground">
+              Select which automations this persona should control. You can also create automations later.
+            </p>
+
+            {loadingAutomations ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-500"></div>
+              </div>
+            ) : automations.length === 0 ? (
+              <div className="text-center py-8 bg-secondary/50 rounded-xl">
+                <Bot size={48} className="mx-auto text-muted-foreground mb-4" />
+                <p className="text-foreground font-medium">No automations configured yet</p>
+                <p className="text-sm text-muted-foreground mt-1">You can create automations in the Automation section</p>
+                <p className="text-sm text-muted-foreground">and link them to this persona later</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {automations.map((automation) => {
+                  const isSelected = persona.selectedAutomations.includes(automation.id);
+                  return (
+                    <button
+                      key={automation.id}
+                      onClick={() => toggleAutomation(automation.id)}
+                      className={`w-full p-4 rounded-xl border-2 transition-all text-left flex items-center gap-4 ${
+                        isSelected
+                          ? 'border-purple-500 bg-purple-500/20'
+                          : 'border-border hover:border-purple-500/50'
+                      }`}
+                    >
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        isSelected ? 'bg-purple-500' : 'bg-secondary'
+                      }`}>
+                        <Zap size={20} className={isSelected ? 'text-white' : 'text-muted-foreground'} />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-medium text-foreground">{automation.name || 'Unnamed Automation'}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {automation.platform} • {automation.action_type || 'Various actions'}
+                        </p>
+                      </div>
+                      {isSelected && <Check size={20} className="text-purple-400" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="pt-4 border-t border-border">
+              <p className="text-sm text-muted-foreground">
+                💡 Tip: You can skip this step and link automations later from the Automation page.
+              </p>
+            </div>
+          </div>
+        );
+
+      case 7: // Profile Details
         return (
           <div className="space-y-6">
             <div>
@@ -657,21 +902,34 @@ const Autopilot = ({ onLogout, API }) => {
           <div className="flex items-center gap-3">
             <Rocket className="text-purple-500" size={28} />
             <div>
-              <h2 className="text-3xl font-outfit font-bold text-foreground">Autopilot Setup</h2>
-              <p className="text-muted-foreground mt-1 font-manrope">Create your AI persona in {steps.length} easy steps</p>
+              <h2 className="text-3xl font-outfit font-bold text-foreground">
+                {view === 'edit' ? 'Edit Autopilot' : 'Create Autopilot'}
+              </h2>
+              <p className="text-muted-foreground mt-1 font-manrope">
+                {view === 'edit' ? 'Update your AI persona' : `Set up your AI persona in ${steps.length} steps`}
+              </p>
             </div>
+            {personas.length > 0 && (
+              <Button 
+                variant="outline" 
+                className="ml-auto"
+                onClick={() => setView('list')}
+              >
+                View All Personas
+              </Button>
+            )}
           </div>
         </div>
 
         <div className="p-8 max-w-4xl mx-auto">
           {/* Progress Steps */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-8 overflow-x-auto pb-2">
             {steps.map((step, index) => {
               const Icon = step.icon;
               const isCompleted = index < currentStep;
               const isCurrent = index === currentStep;
               return (
-                <div key={index} className="flex items-center">
+                <div key={index} className="flex items-center flex-shrink-0">
                   <div className="flex flex-col items-center">
                     <div
                       className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
@@ -684,12 +942,12 @@ const Autopilot = ({ onLogout, API }) => {
                     >
                       {isCompleted ? <Check size={20} /> : <Icon size={20} />}
                     </div>
-                    <span className={`text-xs mt-2 hidden md:block ${isCurrent ? 'text-purple-400' : 'text-muted-foreground'}`}>
+                    <span className={`text-xs mt-2 hidden md:block whitespace-nowrap ${isCurrent ? 'text-purple-400' : 'text-muted-foreground'}`}>
                       {step.title}
                     </span>
                   </div>
                   {index < steps.length - 1 && (
-                    <div className={`w-8 md:w-16 h-0.5 mx-2 ${isCompleted ? 'bg-purple-600' : 'bg-border'}`} />
+                    <div className={`w-6 md:w-12 h-0.5 mx-1 md:mx-2 ${isCompleted ? 'bg-purple-600' : 'bg-border'}`} />
                   )}
                 </div>
               );
@@ -736,7 +994,7 @@ const Autopilot = ({ onLogout, API }) => {
                 disabled={saving}
                 className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
               >
-                {saving ? 'Saving...' : 'Complete Setup'}
+                {saving ? 'Saving...' : view === 'edit' ? 'Save Changes' : 'Complete Setup'}
                 <Rocket size={20} className="ml-2" />
               </Button>
             )}

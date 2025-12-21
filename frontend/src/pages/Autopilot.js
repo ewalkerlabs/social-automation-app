@@ -160,7 +160,7 @@ const Autopilot = ({ onLogout, API }) => {
     setLoadingMedia(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/media-library?limit=50`, {
+      const response = await axios.get(`${API}/media-library?limit=30&include_thumbnails=true`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setMediaLibrary(response.data || []);

@@ -10,7 +10,7 @@ const Layout = ({ children, onLogout }) => {
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/content', icon: FileText, label: 'Content' },
     { path: '/automation', icon: Zap, label: 'Automation' },
-    { path: '/autopilot', icon: Rocket, label: 'Autopilot', highlight: true, indent: true },
+    { path: '/autopilot', icon: Rocket, label: 'Autopilot' },
     { path: '/accounts', icon: Users, label: 'Accounts' },
     { path: '/analytics', icon: BarChart3, label: 'Analytics' },
     { path: '/settings', icon: Settings, label: 'Settings' },

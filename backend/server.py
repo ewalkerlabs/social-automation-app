@@ -216,6 +216,63 @@ class MediaLibraryItem(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+# ===== AUTOPILOT PERSONA MODELS =====
+
+class PersonaPhoto(BaseModel):
+    id: str
+    data: str
+    name: str
+
+
+class AutopilotPersona(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    # Influencer Type
+    influencerType: str = ""
+    customType: str = ""
+    # Content Style
+    contentStyles: List[str] = []
+    # Goals
+    primaryGoal: str = ""
+    secondaryGoals: List[str] = []
+    # Voice & Tone
+    voiceTone: str = ""
+    personalityTraits: List[str] = []
+    # DM Style
+    dmStyle: str = ""
+    dmGreeting: str = ""
+    dmSignature: str = ""
+    # Base Photos (stored as references, not full base64)
+    basePhotos: List[dict] = []
+    # Profile Details
+    displayName: str = ""
+    tagline: str = ""
+    bio: str = ""
+    # Status
+    isComplete: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PersonaCreateUpdate(BaseModel):
+    influencerType: str = ""
+    customType: str = ""
+    contentStyles: List[str] = []
+    primaryGoal: str = ""
+    secondaryGoals: List[str] = []
+    voiceTone: str = ""
+    personalityTraits: List[str] = []
+    dmStyle: str = ""
+    dmGreeting: str = ""
+    dmSignature: str = ""
+    basePhotos: List[dict] = []
+    displayName: str = ""
+    tagline: str = ""
+    bio: str = ""
+    isComplete: bool = False
+
+
 # ===== AUTH UTILITIES =====
 
 def verify_password(plain_password, hashed_password):

@@ -767,10 +767,23 @@ const Autopilot = ({ onLogout, API }) => {
                         <button
                           key={item.id}
                           onClick={() => selectFromLibrary(item)}
-                          className="aspect-square bg-secondary rounded-lg flex items-center justify-center hover:ring-2 hover:ring-purple-500 transition-all overflow-hidden"
+                          className="aspect-square bg-secondary rounded-lg flex items-center justify-center hover:ring-2 hover:ring-purple-500 transition-all overflow-hidden group relative"
                         >
-                          <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
-                            <Image size={24} className="text-muted-foreground" />
+                          {item.image_base64 ? (
+                            <img 
+                              src={`data:image/png;base64,${item.image_base64}`}
+                              alt={item.prompt || 'Library image'}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                              <Image size={24} className="text-muted-foreground" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-center justify-center">
+                            <span className="opacity-0 group-hover:opacity-100 text-white text-xs font-medium bg-purple-600 px-2 py-1 rounded">
+                              Select
+                            </span>
                           </div>
                         </button>
                       ))}

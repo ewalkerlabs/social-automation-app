@@ -887,12 +887,20 @@ async def edit_image(request: ImageEditRequest, current_user: dict = Depends(get
 # ===== MEDIA LIBRARY ROUTES =====
 
 @api_router.get("/media-library")
-async def get_media_library(current_user: dict = Depends(get_current_user), limit: int = 50):
+async def get_media_library(current_user: dict = Depends(get_current_user), limit: int = 50, include_thumbnails: bool = False):
     """Get user's saved media library items."""
-    items = await db.media_library.find(
-        {"user_id": current_user["id"]}, 
-        {"_id": 0, "image_base64": 0}  # Exclude base64 for listing
-    ).sort("created_at", -1).limit(limit).to_list(limit)
+    if include_thumbnails:
+        # Include full base64 for thumbnail display
+        items = await db.media_library.find(
+            {"user_id": current_user["id"]}, 
+            {"_id": 0}
+        ).sort("created_at", -1).limit(limit).to_list(limit)
+    else:
+        # Exclude base64 for faster listing
+        items = await db.media_library.find(
+            {"user_id": current_user["id"]}, 
+            {"_id": 0, "image_base64": 0}
+        ).sort("created_at", -1).limit(limit).to_list(limit)
     
     for item in items:
         if isinstance(item.get('created_at'), str):

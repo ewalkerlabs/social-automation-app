@@ -925,9 +925,96 @@ async def delete_media_item(media_id: str, current_user: dict = Depends(get_curr
 
 # ===== AUTOPILOT PERSONA ROUTES =====
 
+@api_router.get("/autopilot/personas")
+async def get_all_personas(current_user: dict = Depends(get_current_user)):
+    """Get all user's autopilot personas."""
+    personas = await db.autopilot_personas.find(
+        {"user_id": current_user["id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(100)
+    
+    return personas
+
+
+@api_router.get("/autopilot/personas/{persona_id}")
+async def get_persona_by_id(persona_id: str, current_user: dict = Depends(get_current_user)):
+    """Get a specific autopilot persona."""
+    persona = await db.autopilot_personas.find_one(
+        {"id": persona_id, "user_id": current_user["id"]},
+        {"_id": 0}
+    )
+    
+    if not persona:
+        raise HTTPException(status_code=404, detail="Persona not found")
+    
+    return persona
+
+
+@api_router.post("/autopilot/personas")
+async def create_persona(persona_data: PersonaCreateUpdate, current_user: dict = Depends(get_current_user)):
+    """Create a new autopilot persona."""
+    persona_dict = persona_data.model_dump()
+    persona_dict["id"] = str(uuid.uuid4())
+    persona_dict["user_id"] = current_user["id"]
+    persona_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+    persona_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
+    persona_dict["isActive"] = True
+    
+    await db.autopilot_personas.insert_one(persona_dict)
+    
+    return {"message": "Persona created successfully", "id": persona_dict["id"]}
+
+
+@api_router.put("/autopilot/personas/{persona_id}")
+async def update_persona(persona_id: str, persona_data: PersonaCreateUpdate, current_user: dict = Depends(get_current_user)):
+    """Update an existing autopilot persona."""
+    existing = await db.autopilot_personas.find_one({"id": persona_id, "user_id": current_user["id"]})
+    
+    if not existing:
+        raise HTTPException(status_code=404, detail="Persona not found")
+    
+    persona_dict = persona_data.model_dump()
+    persona_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.autopilot_personas.update_one(
+        {"id": persona_id, "user_id": current_user["id"]},
+        {"$set": persona_dict}
+    )
+    
+    return {"message": "Persona updated successfully", "id": persona_id}
+
+
+@api_router.patch("/autopilot/personas/{persona_id}/toggle")
+async def toggle_persona_active(persona_id: str, current_user: dict = Depends(get_current_user)):
+    """Toggle a persona's active status."""
+    existing = await db.autopilot_personas.find_one({"id": persona_id, "user_id": current_user["id"]})
+    
+    if not existing:
+        raise HTTPException(status_code=404, detail="Persona not found")
+    
+    new_status = not existing.get("isActive", True)
+    
+    await db.autopilot_personas.update_one(
+        {"id": persona_id, "user_id": current_user["id"]},
+        {"$set": {"isActive": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": f"Persona {'activated' if new_status else 'paused'}", "isActive": new_status}
+
+
+@api_router.delete("/autopilot/personas/{persona_id}")
+async def delete_persona(persona_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete an autopilot persona."""
+    result = await db.autopilot_personas.delete_one({"id": persona_id, "user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Persona not found")
+    return {"message": "Persona deleted successfully"}
+
+
+# Legacy single persona endpoint (backwards compatibility)
 @api_router.get("/autopilot/persona")
 async def get_persona(current_user: dict = Depends(get_current_user)):
-    """Get user's autopilot persona."""
+    """Get user's first autopilot persona (legacy)."""
     persona = await db.autopilot_personas.find_one(
         {"user_id": current_user["id"]},
         {"_id": 0}
@@ -937,41 +1024,6 @@ async def get_persona(current_user: dict = Depends(get_current_user)):
         return {}
     
     return persona
-
-
-@api_router.post("/autopilot/persona")
-async def save_persona(persona_data: PersonaCreateUpdate, current_user: dict = Depends(get_current_user)):
-    """Create or update user's autopilot persona."""
-    existing = await db.autopilot_personas.find_one({"user_id": current_user["id"]})
-    
-    persona_dict = persona_data.model_dump()
-    persona_dict["user_id"] = current_user["id"]
-    persona_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
-    
-    if existing:
-        # Update existing persona
-        persona_dict["id"] = existing["id"]
-        persona_dict["created_at"] = existing.get("created_at", datetime.now(timezone.utc).isoformat())
-        await db.autopilot_personas.update_one(
-            {"user_id": current_user["id"]},
-            {"$set": persona_dict}
-        )
-    else:
-        # Create new persona
-        persona_dict["id"] = str(uuid.uuid4())
-        persona_dict["created_at"] = datetime.now(timezone.utc).isoformat()
-        await db.autopilot_personas.insert_one(persona_dict)
-    
-    return {"message": "Persona saved successfully", "id": persona_dict["id"]}
-
-
-@api_router.delete("/autopilot/persona")
-async def delete_persona(current_user: dict = Depends(get_current_user)):
-    """Delete user's autopilot persona."""
-    result = await db.autopilot_personas.delete_one({"user_id": current_user["id"]})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Persona not found")
-    return {"message": "Persona deleted successfully"}
 
 
 # Include the router in the main app

@@ -270,6 +270,8 @@ class PersonaCreateUpdate(BaseModel):
     displayName: str = ""
     tagline: str = ""
     bio: str = ""
+    selectedAutomations: List[str] = []  # IDs of automations this persona controls
+    isActive: bool = True
     isComplete: bool = False
 
 

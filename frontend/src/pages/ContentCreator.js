@@ -69,7 +69,7 @@ const ContentCreator = ({ onLogout, API }) => {
     setLoadingLibrary(true);
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/media-library?limit=20`, {
+      const response = await axios.get(`${API}/media-library?limit=20&include_thumbnails=true`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setMediaLibrary(response.data);

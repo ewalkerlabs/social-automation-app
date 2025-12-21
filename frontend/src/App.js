@@ -125,6 +125,16 @@ function App() {
             }
           />
           <Route
+            path="/autopilot"
+            element={
+              isAuthenticated ? (
+                <Autopilot onLogout={handleLogout} API={API} theme={theme} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
             path="/settings"
             element={
               isAuthenticated ? (

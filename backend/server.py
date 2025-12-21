@@ -923,6 +923,57 @@ async def delete_media_item(media_id: str, current_user: dict = Depends(get_curr
     return {"message": "Media item deleted successfully"}
 
 
+# ===== AUTOPILOT PERSONA ROUTES =====
+
+@api_router.get("/autopilot/persona")
+async def get_persona(current_user: dict = Depends(get_current_user)):
+    """Get user's autopilot persona."""
+    persona = await db.autopilot_personas.find_one(
+        {"user_id": current_user["id"]},
+        {"_id": 0}
+    )
+    
+    if not persona:
+        return {}
+    
+    return persona
+
+
+@api_router.post("/autopilot/persona")
+async def save_persona(persona_data: PersonaCreateUpdate, current_user: dict = Depends(get_current_user)):
+    """Create or update user's autopilot persona."""
+    existing = await db.autopilot_personas.find_one({"user_id": current_user["id"]})
+    
+    persona_dict = persona_data.model_dump()
+    persona_dict["user_id"] = current_user["id"]
+    persona_dict["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    if existing:
+        # Update existing persona
+        persona_dict["id"] = existing["id"]
+        persona_dict["created_at"] = existing.get("created_at", datetime.now(timezone.utc).isoformat())
+        await db.autopilot_personas.update_one(
+            {"user_id": current_user["id"]},
+            {"$set": persona_dict}
+        )
+    else:
+        # Create new persona
+        persona_dict["id"] = str(uuid.uuid4())
+        persona_dict["created_at"] = datetime.now(timezone.utc).isoformat()
+        await db.autopilot_personas.insert_one(persona_dict)
+    
+    return {"message": "Persona saved successfully", "id": persona_dict["id"]}
+
+
+@api_router.delete("/autopilot/persona")
+async def delete_persona(current_user: dict = Depends(get_current_user)):
+    """Delete user's autopilot persona."""
+    result = await db.autopilot_personas.delete_one({"user_id": current_user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Persona not found")
+    return {"message": "Persona deleted successfully"}
+
+
 # Include the router in the main app
 app.include_router(api_router)
 

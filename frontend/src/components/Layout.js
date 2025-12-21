@@ -31,22 +31,13 @@ const Layout = ({ children, onLogout }) => {
               <Link key={item.path} to={item.path} data-testid={`nav-${item.label.toLowerCase()}`}>
                 <div
                   className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200 ${
-                    item.indent ? 'ml-4' : ''
-                  } ${
                     isActive
-                      ? item.highlight 
-                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
-                        : 'bg-primary text-primary-foreground'
-                      : item.highlight
-                        ? 'text-purple-400 hover:bg-purple-500/20 hover:text-purple-300'
-                        : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                   }`}
                 >
-                  <Icon size={item.indent ? 18 : 20} strokeWidth={1.5} />
-                  <span className={`font-manrope font-medium ${item.indent ? 'text-sm' : ''}`}>{item.label}</span>
-                  {item.highlight && !isActive && (
-                    <span className="ml-auto text-xs bg-purple-500/30 text-purple-300 px-2 py-0.5 rounded-full">NEW</span>
-                  )}
+                  <Icon size={20} strokeWidth={1.5} />
+                  <span className="font-manrope font-medium">{item.label}</span>
                 </div>
               </Link>
             );

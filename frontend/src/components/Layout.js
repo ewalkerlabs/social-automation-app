@@ -7,7 +7,7 @@ const Layout = ({ children, onLogout }) => {
   const location = useLocation();
 
   const navItems = [
-    { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/content', icon: FileText, label: 'Content' },
     { path: '/automation', icon: Zap, label: 'Automation' },
     { path: '/autopilot', icon: Rocket, label: 'Autopilot' },

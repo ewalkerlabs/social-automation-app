@@ -77,6 +77,11 @@ function App() {
               )
             }
           />
+          {/* Learn More Page - public */}
+          <Route
+            path="/learn-more"
+            element={<LearnMore />}
+          />
           <Route
             path="/login"
             element={

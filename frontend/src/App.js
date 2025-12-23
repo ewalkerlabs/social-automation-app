@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner';
 import LandingPage from './pages/LandingPage';
+import LearnMore from './pages/LearnMore';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ContentCreator from './pages/ContentCreator';

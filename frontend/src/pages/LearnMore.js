@@ -234,7 +234,10 @@ const LearnMore = ({ onOpenRegister }) => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                <div 
+                  className="text-3xl md:text-4xl font-bold"
+                  style={{ backgroundImage: 'linear-gradient(to right, #a855f7, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}
+                >
                   {stat.value}
                 </div>
                 <div className="text-gray-400 mt-1">{stat.label}</div>

@@ -315,9 +315,7 @@ const LandingPage = ({ onLogin, API }) => {
             </button>
             
             <div className="text-center mb-8">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mx-auto mb-4">
-                <span className="text-white font-bold text-2xl">R</span>
-              </div>
+              <img src="/assets/logo.png" alt="Rundat.net" className="w-14 h-14 object-contain mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-white">Create Account</h2>
               <p className="text-gray-400 mt-1">Start your automation journey</p>
             </div>

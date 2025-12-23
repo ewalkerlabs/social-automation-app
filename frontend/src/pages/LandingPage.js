@@ -177,9 +177,7 @@ const LandingPage = ({ onLogin, API }) => {
         <nav className="flex items-center justify-between px-6 md:px-12 py-6">
           <div className="flex items-center gap-3">
             {/* Logo */}
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <span className="text-white font-bold text-xl">R</span>
-            </div>
+            <img src="/assets/logo.png" alt="Rundat.net" className="w-10 h-10 object-contain" />
             <span className="text-white font-bold text-xl md:text-2xl tracking-tight">Rundat.net</span>
           </div>
           

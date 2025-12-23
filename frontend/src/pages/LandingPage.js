@@ -218,13 +218,15 @@ const LandingPage = ({ onLogin, API }) => {
             >
               Get Started Free
             </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              className="border-white/30 text-white hover:bg-white/10 px-8 py-6 text-lg"
-            >
-              Learn More
-            </Button>
+            <Link to="/learn-more">
+              <Button 
+                size="lg"
+                variant="outline"
+                className="border-white/30 text-white hover:bg-white/10 px-8 py-6 text-lg"
+              >
+                Learn More
+              </Button>
+            </Link>
           </div>
         </div>
 

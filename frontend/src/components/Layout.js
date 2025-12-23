@@ -21,8 +21,9 @@ const Layout = ({ children, onLogout }) => {
       {/* Sidebar */}
       <div className="w-64 bg-card border-r border-border flex flex-col">
         <div className="p-6 border-b border-border">
-          <Link to="/dashboard">
-            <h1 className="text-2xl font-outfit font-bold text-primary" data-testid="app-logo">Rundat.net</h1>
+          <Link to="/dashboard" className="flex items-center gap-3">
+            <img src="/assets/logo.png" alt="Rundat.net" className="w-9 h-9 object-contain" />
+            <span className="text-xl font-outfit font-bold text-primary" data-testid="app-logo">Rundat.net</span>
           </Link>
         </div>
         <nav className="flex-1 p-4 space-y-2">

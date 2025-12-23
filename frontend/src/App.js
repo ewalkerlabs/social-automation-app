@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner';
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ContentCreator from './pages/ContentCreator';
@@ -64,23 +65,35 @@ function App() {
     <BrowserRouter>
       <div className="App">
         <Routes>
-          <Route
-            path="/login"
-            element={
-              isAuthenticated ? (
-                <Navigate to="/" replace />
-              ) : (
-                <Login onLogin={handleLogin} API={API} />
-              )
-            }
-          />
+          {/* Landing Page - shown when not authenticated */}
           <Route
             path="/"
             element={
               isAuthenticated ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <LandingPage onLogin={handleLogin} API={API} />
+              )
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              isAuthenticated ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <LandingPage onLogin={handleLogin} API={API} />
+              )
+            }
+          />
+          {/* Dashboard - main page after login */}
+          <Route
+            path="/dashboard"
+            element={
+              isAuthenticated ? (
                 <Dashboard onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -90,7 +103,7 @@ function App() {
               isAuthenticated ? (
                 <ContentCreator onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -100,7 +113,7 @@ function App() {
               isAuthenticated ? (
                 <AutomationManager onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -110,7 +123,7 @@ function App() {
               isAuthenticated ? (
                 <AccountsManager onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -120,7 +133,7 @@ function App() {
               isAuthenticated ? (
                 <AdvancedAnalytics onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -130,7 +143,7 @@ function App() {
               isAuthenticated ? (
                 <Autopilot onLogout={handleLogout} API={API} theme={theme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />
@@ -140,7 +153,7 @@ function App() {
               isAuthenticated ? (
                 <Settings onLogout={handleLogout} API={API} theme={theme} onToggleTheme={toggleTheme} />
               ) : (
-                <Navigate to="/login" replace />
+                <Navigate to="/" replace />
               )
             }
           />

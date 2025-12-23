@@ -204,7 +204,7 @@ const LearnMore = ({ onOpenRegister }) => {
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
             Transform Into a<br />
-            <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(to right, #a855f7, #ec4899, #a855f7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
               Professional Creator
             </span>
           </h1>
